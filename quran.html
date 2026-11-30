@@ -272,12 +272,12 @@
 <section style="padding-top:0;">
   <div class="wrap">
 
-    <div class="quran-tabs">
-      <button class="qtab-btn active" id="qtabRead" data-tab="read">📖 قراءة السور</button>
-      <button class="qtab-btn" id="qtabReciters" data-tab="reciters">🎙️ تصفح القراء</button>
+    <div class="quran-tabs" role="tablist" aria-label="أقسام القرآن الكريم">
+      <button class="qtab-btn active" id="qtabRead" data-tab="read" role="tab" aria-controls="tabRead" aria-selected="true" tabindex="0">📖 قراءة السور</button>
+      <button class="qtab-btn" id="qtabReciters" data-tab="reciters" role="tab" aria-controls="tabReciters" aria-selected="false" tabindex="-1">🎙️ تصفح القراء</button>
     </div>
 
-    <div id="tabRead">
+    <div id="tabRead" role="tabpanel" aria-labelledby="qtabRead">
 
       <div class="qa-note">
         📡 نص الآيات والتفسير الميسّر بييجوا من <a href="https://alquran.cloud/api" target="_blank" rel="noopener noreferrer">Al Quran Cloud API</a> (خدمة مجانية مفتوحة، بدون تسجيل)، والتلاوة الصوتية من <a href="https://mp3quran.net" target="_blank" rel="noopener noreferrer">mp3quran.net</a> — مصدرين مختلفين ومستقلين عن بعض، فلو حصل انقطاع في أي مصدر، الصفحة هتوضح رسالة خطأ أو تتحول تلقائيًا لمصدر بديل بدل ما تفضل فاضية.
@@ -300,7 +300,7 @@
 
     </div>
 
-    <div id="tabReciters" style="display:none;">
+    <div id="tabReciters" role="tabpanel" aria-labelledby="qtabReciters" hidden style="display:none;">
 
       <input class="reciters-search" type="text" id="recitersSearch" aria-label="ابحث عن قارئ" placeholder="ابحث عن قارئ...">
       <label for="narrationFilter">الرواية / نوع التسجيل</label>
@@ -325,6 +325,7 @@
       <button type="button" class="mini-btn" id="retryReciters" hidden>إعادة تحميل فهرس القراء</button>
       <p class="reciters-count" id="recitersCount" aria-live="polite"></p>
 
+      <p id="recitersEmpty" hidden role="status">لا يوجد قرّاء يطابقون البحث والفلاتر الحالية. جرّب تغيير الرواية أو التصنيف.</p>
       <div class="reciters-grid" id="recitersGrid"></div>
 
     </div>
@@ -391,17 +392,41 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnRead     = document.getElementById('qtabRead');
   const btnReciters = document.getElementById('qtabReciters');
 
-  function showTab(name) {
+  function showTab(name, updateUrl = false) {
     const isRead = name === 'read';
-    tabRead.style.display     = isRead ? 'block' : 'none';
-    tabReciters.style.display = isRead ? 'none'  : 'block';
-    btnRead.classList.toggle('active', isRead);
-    btnReciters.classList.toggle('active', !isRead);
+    tabRead.style.display = isRead ? 'block' : 'none';
+    tabReciters.style.display = isRead ? 'none' : 'block';
+    tabRead.hidden = !isRead;
+    tabReciters.hidden = isRead;
+    [btnRead, btnReciters].forEach((button, index) => {
+      const selected = index === 0 ? isRead : !isRead;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-selected', String(selected));
+      button.tabIndex = selected ? 0 : -1;
+    });
+    if (updateUrl) {
+      const hash = isRead ? '#read' : '#reciters';
+      if (location.hash !== hash) history.pushState(null, '', location.pathname + location.search + hash);
+    }
   }
-  btnRead.addEventListener('click', () => showTab('read'));
-  btnReciters.addEventListener('click', () => showTab('reciters'));
-
-  if (location.hash === '#reciters') showTab('reciters');
+  btnRead.addEventListener('click', () => showTab('read', true));
+  btnReciters.addEventListener('click', () => showTab('reciters', true));
+  [btnRead, btnReciters].forEach((button, index, buttons) => {
+    button.addEventListener('keydown', event => {
+      let target;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') target = buttons[1 - index];
+      else if (event.key === 'Home') target = btnRead;
+      else if (event.key === 'End') target = btnReciters;
+      else return;
+      event.preventDefault();
+      showTab(target === btnRead ? 'read' : 'reciters', true);
+      target.focus();
+    });
+  });
+  function restoreTab() { showTab(location.hash === '#reciters' ? 'reciters' : 'read'); }
+  window.addEventListener('hashchange', restoreTab);
+  window.addEventListener('popstate', restoreTab);
+  restoreTab();
 
   /* ================================================================
      منطق تبويب القراء (منقول من quran-reciters.html)
@@ -521,6 +546,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateCount() {
     const visible = grid.querySelectorAll('.reciter-card:not(.hidden)').length;
     const total   = grid.querySelectorAll('.reciter-card').length;
+    document.getElementById('recitersEmpty').hidden = visible !== 0;
     const readers = new Set(reciters.map(r => r.providerId || r.id)).size;
     countEl.textContent = `عرض ${visible} من ${total} قارئًا · ${reciters.length} تسجيلًا / اختيارًا`;
   }
