@@ -310,6 +310,22 @@ window.RECITERS = [
 ];
 
 /* Full provider catalog. The curated list above remains the offline/error fallback. */
+// Conflicting labels for the same stream are not reliable country metadata.
+(function () {
+  var groups = new Map();
+  window.RECITERS.forEach(function (reader) {
+    if (!groups.has(reader.mp3base)) groups.set(reader.mp3base, []);
+    groups.get(reader.mp3base).push(reader);
+  });
+  groups.forEach(function (readers) {
+    if (new Set(readers.map(function (reader) { return reader.category + ':' + reader.categoryLabel; })).size < 2) return;
+    readers.forEach(function (reader) {
+      reader.category = 'unclassified';
+      reader.categoryLabel = 'التصنيف قيد المراجعة';
+      reader.flag = '🎙️';
+    });
+  });
+})();
 window.CURATED_RECITERS = window.RECITERS.map(function (reader) { return Object.assign({}, reader); });
 function reciterIdentity(name) {
   return String(name || '').split(' — ')[0].replace(/\([^)]*\)/g, '').normalize('NFKD')

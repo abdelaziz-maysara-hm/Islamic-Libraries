@@ -302,7 +302,9 @@
 
     <div id="tabReciters" style="display:none;">
 
-      <input class="reciters-search" type="text" id="recitersSearch" placeholder="ابحث عن قارئ...">
+      <input class="reciters-search" type="text" id="recitersSearch" aria-label="ابحث عن قارئ" placeholder="ابحث عن قارئ...">
+      <label for="narrationFilter">الرواية / نوع التسجيل</label>
+      <select id="narrationFilter" class="reciters-search"><option value="">كل الروايات والتسجيلات</option></select>
 
       <div class="cat-filter">
         <button class="cat-btn active" data-cat="all">الكل</button>
@@ -420,7 +422,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const inlineAudio  = document.getElementById('inlineAudio');
   const stopBtn      = document.getElementById('stopAudioBtn');
 
+  const narrationFilter = document.getElementById('narrationFilter');
+  narrationFilter.addEventListener('change', applyFilters);
   let currentCat = 'all';
+  let modalOpener = null;
+  let previousBodyOverflow = '';
   function escapeReciterText(value) {
     return String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
@@ -445,6 +451,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   function renderReciters(list) {
+    const savedNarration = narrationFilter.value;
+    narrationFilter.replaceChildren(new Option('كل الروايات والتسجيلات', ''));
+    const narrations = Array.from(new Set(list.map(reader => reader.narration || 'تسجيل محفوظ'))).sort((a, b) => a.localeCompare(b, 'ar'));
+    narrations.forEach(name => narrationFilter.appendChild(new Option(name, name)));
+    if (narrations.includes(savedNarration)) narrationFilter.value = savedNarration;
     grid.innerHTML = '';
     list.forEach(r => {
       const hasAudio = !!(r.edition || r.mp3base);
@@ -453,6 +464,7 @@ document.addEventListener('DOMContentLoaded', () => {
       card.type = 'button';
       card.className = 'reciter-card';
       card.dataset.cat = r.category;
+      card.dataset.narration = r.narration || 'تسجيل محفوظ';
       card.dataset.name = normalizeReciterSearch(r.name);
       card.innerHTML = `
         <div class="reciter-avatar">${r.photo ? `<img src="${r.photo}" alt="${escapeReciterText(r.name)}" loading="lazy">` : escapeReciterText(initials)}</div>
@@ -491,12 +503,15 @@ document.addEventListener('DOMContentLoaded', () => {
     grid.querySelectorAll('.reciter-card').forEach(card => {
       const catOk  = (currentCat === 'all') || (card.dataset.cat === currentCat);
       const nameOk = !q || card.dataset.name.includes(q);
-      card.classList.toggle('hidden', !(catOk && nameOk));
+      const narrationOk = !narrationFilter.value || card.dataset.narration === narrationFilter.value;
+      card.classList.toggle('hidden', !(catOk && nameOk && narrationOk));
     });
     updateCount();
   }
 
   function openModal(r) {
+    modalOpener = document.activeElement;
+    previousBodyOverflow = document.body.style.overflow;
     const hasAudio = !!(r.edition || r.mp3base);
     const initials = r.name.trim().split(' ')[0].slice(0,2);
 
@@ -505,7 +520,8 @@ document.addEventListener('DOMContentLoaded', () => {
     modalSub.textContent    = `${r.flag} ${r.categoryLabel}`;
     inlinePlayer.classList.remove('show');
     inlineAudio.pause();
-    inlineAudio.src = '';
+    inlineAudio.removeAttribute('src');
+    inlineAudio.load();
 
     modalNote.innerHTML = hasAudio
       ? '🟡 <strong>استماع مباشر:</strong> اضغط على أي سورة لتشغيل الصوت مباشرة في الصفحة.'
@@ -537,6 +553,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     modal.classList.add('open');
     document.body.style.overflow = 'hidden';
+    modalClose.focus();
   }
 
   function playInline(url, reciterName, surahName, surahNum) {
@@ -553,13 +570,24 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   function closeModal() {
+    if (!modal.classList.contains('open')) return;
     modal.classList.remove('open');
-    document.body.style.overflow = '';
+    document.body.style.overflow = previousBodyOverflow;
     inlineAudio.pause();
     inlineAudio.src = '';
     inlinePlayer.classList.remove('show');
+    const returnTarget = modalOpener && modalOpener.isConnected ? modalOpener : search;
+    returnTarget.focus();
   }
 
+  modal.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const controls = Array.from(modal.querySelectorAll('button, a[href], select, audio[controls], input, [tabindex="0"]')).filter(el => !el.disabled && el.getClientRects().length);
+    const first = controls[0], last = controls[controls.length - 1];
+    if (!first) { e.preventDefault(); return; }
+    if (e.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
   modalClose.addEventListener('click', closeModal);
   modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });

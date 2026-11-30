@@ -75,5 +75,10 @@
       if (book) { Object.assign(book, replacement); delete book.sourceStatus; }
     });
 
+    // Identity checks recorded in ROADMAP/CHANGELOG; not a review of full religious text.
+    window.ALL_BOOKS.forEach(function (book) {
+      if (book.id >= 176 && book.id <= 204) book.sourceReviewedOn = '2026-11-21';
+      if (book.id >= 205 && book.id <= 207 || [99, 100, 101, 146, 148, 172].includes(book.id)) book.sourceReviewedOn = '2026-11-26';
+    });
   }
 })();
