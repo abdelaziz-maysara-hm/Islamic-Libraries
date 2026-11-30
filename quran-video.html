@@ -742,27 +742,27 @@
     }
 
     function pad3(n) { return String(n).padStart(3, "0"); }
-    function audioUrl(chapter, ayah) {
-      return `https://everyayah.com/data/${$("reciter").value}/${pad3(chapter)}${pad3(ayah)}.mp3`;
+    function audioUrl(chapter, ayah, reciterId = $("reciter").value) {
+      return `https://everyayah.com/data/${reciterId}/${pad3(chapter)}${pad3(ayah)}.mp3`;
     }
-    function cacheKey(chapter, ayah) { return $("reciter").value + ":" + chapter + ":" + ayah; }
+    function cacheKey(chapter, ayah, reciterId = $("reciter").value) { return reciterId + ":" + chapter + ":" + ayah; }
     function ensureAudio() {
       if (!state.audioCtx || state.audioCtx.state === "closed")
         state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       return state.audioCtx;
     }
-    async function fetchAudioArray(chapter, ayah) {
-      const url = audioUrl(chapter, ayah);
+    async function fetchAudioArray(chapter, ayah, reciterId) {
+      const url = audioUrl(chapter, ayah, reciterId);
       const res = await fetch(url, { mode: "cors" });
       if (!res.ok) throw new Error("الصوت غير متاح لهذا القارئ (" + res.status + ")");
       return await res.arrayBuffer();
     }
-    async function getAudioBuffer(verse, chapter) {
+    async function getAudioBuffer(verse, chapter, reciterId = $("reciter").value) {
       chapter = chapter || selectedRange().chapter;
-      const cacheId = cacheKey(chapter, verse.number);
+      const cacheId = cacheKey(chapter, verse.number, reciterId);
       if (state.reciterCache.has(cacheId)) return state.reciterCache.get(cacheId);
       const ctx = ensureAudio();
-      const arr = await fetchAudioArray(chapter, verse.number);
+      const arr = await fetchAudioArray(chapter, verse.number, reciterId);
       const buf = await ctx.decodeAudioData(arr.slice(0));
       state.reciterCache.set(cacheId, buf);
       return buf;
@@ -781,7 +781,10 @@
       return { offset: start / rate, duration: Math.max(0.05, (end - start) / rate) };
     }
     async function prefetchAudio() {
-      try { for (const v of state.verses) await getAudioBuffer(v); } catch (e) { console.warn(e); }
+      const chapter = selectedRange()?.chapter;
+      const reciterId = $("reciter").value;
+      const verses = state.verses.slice();
+      try { for (const v of verses) await getAudioBuffer(v, chapter, reciterId); } catch (e) { console.warn(e); }
     }
     function stopSources() {
       state.sources.forEach(s => { try { s.stop(); } catch (_) {} });
@@ -868,12 +871,14 @@
     }
 
     async function ensurePlayBuffers() {
+      const reciterId = $("reciter").value;
       if (state.playBuffers && state.playBuffers.length && state.playChapter === selectedRange().chapter
-          && state.playVerses.length === state.verses.length) return state.playBuffers;
+          && state.playReciterId === reciterId && state.playVerses.length === state.verses.length) return state.playBuffers;
       state.playVerses = state.verses.slice();
       state.playChapter = selectedRange().chapter;
       const buffers = [];
-      for (const v of state.playVerses) buffers.push(await getAudioBuffer(v, state.playChapter));
+      for (const v of state.playVerses) buffers.push(await getAudioBuffer(v, state.playChapter, reciterId));
+      state.playReciterId = reciterId;
       state.playBuffers = buffers;
       state.timeline = buildCuts(buffers);
       state.totalDur = state.timeline.length ? state.timeline[state.timeline.length - 1].startRel + state.timeline[state.timeline.length - 1].duration : 0;
@@ -1057,6 +1062,8 @@
         $("status").textContent = "التصدير غير متاح في المتصفح ده.";
         return;
       }
+      const exportRange = { ...selectedRange() };
+      const reciterId = $("reciter").value;
       stopSources();
       const landscape = $("orient").value === "landscape";
       const canvas = $("recCanvas");
@@ -1071,7 +1078,7 @@
       let buffers;
       try {
         state.playVerses = state.verses.slice();
-        state.playChapter = selectedRange().chapter;
+        state.playChapter = exportRange.chapter;
         buffers = [];
         for (const v of state.playVerses) buffers.push(await getAudioBuffer(v, state.playChapter));
       } catch (e) {
@@ -1113,7 +1120,7 @@
         $("status").textContent = "التسجيل فاضي. جرّب كروم.";
         return;
       }
-      const range = selectedRange();
+      const range = exportRange;
       const base = `quran-${range.chapter}-${range.from}-${range.to}`;
       if (picked.mp4) {
         const mp4Direct = new Blob(chunks, { type: "video/mp4" });
