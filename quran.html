@@ -633,6 +633,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
   renderReciters(reciters);
+  if (window.RECITERS_STATUS !== 'loading') updateCatalogStatus();
 });
 </script>
 <script data-goatcounter="https://princezizo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
