@@ -1080,7 +1080,7 @@
         state.playVerses = state.verses.slice();
         state.playChapter = exportRange.chapter;
         buffers = [];
-        for (const v of state.playVerses) buffers.push(await getAudioBuffer(v, state.playChapter));
+        for (const v of state.playVerses) buffers.push(await getAudioBuffer(v, state.playChapter, reciterId));
       } catch (e) {
         stopAll(); $("status").textContent = "فشل تحميل التلاوة: " + (e.message || e); return;
       }
