@@ -426,32 +426,49 @@ async function openSurah(number) {
 
 /* ---------- البحث في القرآن ---------- */
 let searchDebounce = null;
+let searchRequestVersion = 0;
 async function searchQuran(keyword) {
+  const version = ++searchRequestVersion;
   const resultsBox = q("#qSearchResults");
   if (!resultsBox) return;
-  if (!keyword || keyword.trim().length < 2) { resultsBox.innerHTML = ""; return; }
-  resultsBox.innerHTML = `<p class="qa-loading">جارِ البحث...</p>`;
+  function message(text) {
+    const paragraph = document.createElement('p');
+    paragraph.className = 'qa-loading';
+    paragraph.textContent = text;
+    resultsBox.replaceChildren(paragraph);
+  }
+  if (!keyword || keyword.trim().length < 2) { resultsBox.replaceChildren(); return; }
+  message('جارِ البحث...');
   try {
-    const res  = await fetch(`${QURAN_API}/search/${encodeURIComponent(keyword.trim())}/all/${EDITION_TEXT}`);
-    const data = await res.json();
-    if (data.code !== 200 || !data.data.matches || data.data.matches.length === 0) {
-      resultsBox.innerHTML = `<p class="qa-loading">لا توجد نتائج لـ "${keyword}".</p>`;
-      return;
-    }
-    const matches = data.data.matches.slice(0, 20);
-    resultsBox.innerHTML =
-      `<p class="qa-count">${data.data.count} نتيجة (المعروض أول ${matches.length})</p>` +
-      matches.map(m => `
-        <div class="search-hit" data-surah="${m.surah.number}" style="cursor:pointer;">
-          <span class="ayah-badge">سورة ${m.surah.name} ﴿${m.numberInSurah}﴾</span>
-          <p>${m.text}</p>
-        </div>
-      `).join("");
-    resultsBox.querySelectorAll(".search-hit").forEach(el => {
-      el.addEventListener("click", () => openSurah(parseInt(el.dataset.surah, 10)));
+    const response = await fetch(QURAN_API + '/search/' + encodeURIComponent(keyword.trim()) + '/all/' + EDITION_TEXT);
+    if (!response.ok) throw new Error('Search request failed');
+    const data = await response.json();
+    if (version !== searchRequestVersion) return;
+    const matches = data.code === 200 && Array.isArray(data.data?.matches) ? data.data.matches.slice(0, 20) : [];
+    if (!matches.length) { message('لا توجد نتائج لـ «' + keyword + '».'); return; }
+    resultsBox.replaceChildren();
+    const count = document.createElement('p');
+    count.className = 'qa-count';
+    count.textContent = String(data.data.count) + ' نتيجة (المعروض أول ' + matches.length + ')';
+    resultsBox.appendChild(count);
+    matches.forEach(match => {
+      const surah = Number(match.surah?.number);
+      if (!Number.isInteger(surah) || surah < 1 || surah > 114) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'search-hit';
+      button.style.cssText = 'width:100%;text-align:right;color:var(--text);font-family:inherit';
+      const label = document.createElement('span');
+      label.className = 'ayah-badge';
+      label.textContent = 'سورة ' + String(match.surah.name) + ' ﴿' + String(match.numberInSurah) + '﴾';
+      const verse = document.createElement('p');
+      verse.textContent = String(match.text || '');
+      button.append(label, verse);
+      button.addEventListener('click', () => openSurah(surah));
+      resultsBox.appendChild(button);
     });
-  } catch (err) {
-    resultsBox.innerHTML = `<p class="qa-loading" style="color:#b5432f;">تعذّر البحث الآن، حاول مرة أخرى.</p>`;
+  } catch (error) {
+    if (version === searchRequestVersion) message('تعذّر البحث الآن، حاول مرة أخرى.');
   }
 }
 
@@ -470,6 +487,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const searchInput = q("#qSearchInput");
   if (searchInput) {
     searchInput.addEventListener("input", e => {
+      ++searchRequestVersion;
       clearTimeout(searchDebounce);
       searchDebounce = setTimeout(() => searchQuran(e.target.value), 450);
     });
