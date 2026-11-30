@@ -43,3 +43,7 @@ The site includes a web app manifest and a root service worker. Visitors can ins
 ## Contributions and AI-assisted work
 
 Read `AGENTS.md` and `AI_RULES.md` before making changes. Work in small phases, preserve content and architecture, record significant decisions in `docs/adr/`, and run `npm run validate` before every commit.
+
+### Offline scope
+
+After a successful service-worker installation, core page shells and shared Quran/search scripts are cached. Previously visited same-origin pages can be reused when the network fails. A page that has not been cached displays an explicit offline 503 response, rather than showing the homepage at the wrong URL. Quran text, tafsir, audio, and the external pinned base-book dataset are not pre-downloaded, so page-shell availability does not guarantee those features work offline. The separately saved reciter catalog stores metadata only. Cache upgrades remove only this application's caches.
