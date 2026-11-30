@@ -449,15 +449,23 @@ document.addEventListener('DOMContentLoaded', () => {
     return String(value || '').normalize('NFKD').replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').trim();
   }
   function updateCatalogStatus() {
-    const ready = window.RECITERS_STATUS === 'ready';
-    document.getElementById('recitersCatalogStatus').textContent = ready
-      ? 'فهرس المصدر الكامل متاح. كل تسجيل موضح بروايته والسور المتوفرة فيه. نص القراءة مستقل عن الرواية الصوتية المختارة.'
-      : 'تعذّر تحديث فهرس المصدر؛ نعرض القائمة المحفوظة مؤقتًا.';
-    document.getElementById('retryReciters').hidden = ready;
+    const status = window.RECITERS_STATUS;
+    const updated = window.RECITERS_UPDATED_AT ? new Date(window.RECITERS_UPDATED_AT).toLocaleString('ar-EG') : '';
+    let message = 'تعذّر تحديث الفهرس؛ نعرض القائمة الأساسية.';
+    if (status === 'ready') message = 'فهرس المصدر محدّث.';
+    if (status === 'cached') message = 'نعرض نسخة محفوظة حديثة لتسريع التحميل.';
+    if (status === 'cached-stale') message = 'تعذّر الاتصال بالمصدر؛ نعرض آخر نسخة محفوظة مؤقتًا.';
+    document.getElementById('recitersCatalogStatus').textContent = message +
+      (updated ? ' آخر تحديث: ' + updated + '.' : '') + ' نص القراءة مستقل عن الرواية الصوتية.';
+    const refresh = document.getElementById('retryReciters');
+    refresh.hidden = false;
+    refresh.disabled = false;
+    refresh.textContent = 'تحديث الفهرس الآن';
   }
   document.getElementById('retryReciters').addEventListener('click', () => {
     document.getElementById('recitersCatalogStatus').textContent = 'جارِ تحديث فهرس القراء…';
-    window.loadAllReciters();
+    document.getElementById('retryReciters').disabled = true;
+    window.loadAllReciters(true);
   });
   document.addEventListener('reciters:updated', () => {
     renderReciters(reciters);
@@ -625,6 +633,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
   renderReciters(reciters);
+  if (window.RECITERS_STATUS !== 'loading') updateCatalogStatus();
 });
 </script>
 <script data-goatcounter="https://princezizo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
