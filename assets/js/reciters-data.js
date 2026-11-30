@@ -335,17 +335,43 @@ function reciterIdentity(name) {
 function reciterServerPath(base) {
   try { return new URL(base).pathname.replace(/\/+$/, ''); } catch (error) { return ''; }
 }
+const RECITER_CACHE_KEY = 'reciter-provider-catalog-v1';
+const RECITER_CACHE_FRESH_MS = 24 * 60 * 60 * 1000;
+const RECITER_CACHE_MAX_MS = 7 * RECITER_CACHE_FRESH_MS;
+function readReciterCache() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(RECITER_CACHE_KEY) || 'null');
+    const age = Date.now() - Number(cached?.savedAt);
+    if (cached?.version === 1 && Number.isFinite(age) && age >= 0 && age <= RECITER_CACHE_MAX_MS && Array.isArray(cached.payload?.reciters) && cached.payload.reciters.length > 0) return cached;
+  } catch (error) {}
+  return null;
+}
 window.RECITERS_STATUS = 'loading';
-window.loadAllReciters = async function () {
+window.loadAllReciters = async function (forceRefresh = false) {
   if (window.RECITERS_REQUEST) return window.RECITERS_REQUEST;
   window.RECITERS_STATUS = 'loading';
   window.RECITERS_REQUEST = (async function () {
+    await Promise.resolve();
     var controller = new AbortController();
     var timer = setTimeout(function () { controller.abort(); }, 15000);
     try {
-      var response = await fetch('https://www.mp3quran.net/api/v3/reciters?language=ar', { signal: controller.signal });
-      if (!response.ok) throw new Error('Reciter catalog HTTP ' + response.status);
-      var payload = await response.json();
+      var cached = readReciterCache();
+      var payload, fromCache = false, staleCache = false;
+      if (!forceRefresh && cached && Date.now() - cached.savedAt < RECITER_CACHE_FRESH_MS) {
+        payload = cached.payload;
+        fromCache = true;
+      } else {
+        try {
+          var response = await fetch('https://www.mp3quran.net/api/v3/reciters?language=ar', { signal: controller.signal, cache: 'no-store' });
+          if (!response.ok) throw new Error('Reciter catalog HTTP ' + response.status);
+          payload = await response.json();
+        } catch (error) {
+          if (!cached) throw error;
+          payload = cached.payload;
+          fromCache = true;
+          staleCache = true;
+        }
+      }
       if (!Array.isArray(payload.reciters)) throw new Error('Invalid reciter catalog');
       var previous = window.CURATED_RECITERS;
       var names = new Map();
@@ -405,7 +431,11 @@ window.loadAllReciters = async function () {
       });
       catalog.sort(function (a, b) { return a.name.localeCompare(b.name, 'ar'); });
       window.RECITERS.splice(0, window.RECITERS.length, ...catalog);
-      window.RECITERS_STATUS = 'ready';
+      window.RECITERS_UPDATED_AT = fromCache ? cached.savedAt : Date.now();
+      window.RECITERS_STATUS = fromCache ? (staleCache ? 'cached-stale' : 'cached') : 'ready';
+      if (!fromCache) {
+        try { localStorage.setItem(RECITER_CACHE_KEY, JSON.stringify({ version: 1, savedAt: window.RECITERS_UPDATED_AT, payload: payload })); } catch (error) {}
+      }
     } catch (error) {
       window.RECITERS_STATUS = 'fallback';
     } finally {
