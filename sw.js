@@ -1,4 +1,5 @@
-const CACHE_NAME = 'islamic-libraries-v2';
+const CACHE_PREFIX = 'islamic-libraries-';
+const CACHE_NAME = CACHE_PREFIX + 'v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,6 +8,11 @@ const CORE_ASSETS = [
   './tools.html',
   './assets/css/style.css',
   './assets/js/main.js',
+  './assets/js/search-data.js',
+  './assets/js/search-catalog.js',
+  './assets/js/topics.js',
+  './assets/js/quran.js',
+  './assets/js/reciters-data.js',
   './assets/js/theme-init.js',
   './assets/icons/app-icon.svg',
   './manifest.webmanifest',
@@ -20,7 +26,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
-      keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)),
+      keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)),
     )),
   );
   self.clients.claim();
@@ -30,12 +36,20 @@ async function networkFirst(request) {
   const cache = await caches.open(CACHE_NAME);
   try {
     const response = await fetch(request);
-    if (response.ok) cache.put(request, response.clone());
+    if (response.ok) await cache.put(request, response.clone()).catch(() => {});
     return response;
   } catch (error) {
-    return (await cache.match(request, { ignoreSearch: true }))
-      || (request.mode === 'navigate' && await cache.match('./index.html'))
-      || Promise.reject(error);
+    const cached = await cache.match(request, { ignoreSearch: true });
+    if (cached) return cached;
+    if (request.mode === 'navigate') {
+      const home = new URL('./', self.location.href).href;
+      return new Response(
+        '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>الصفحة غير متاحة دون اتصال</title></head>' +
+        '<body style="font-family:system-ui;background:#17211e;color:#d6deda;padding:32px;line-height:2;max-width:640px;margin:auto"><main><h1>الصفحة غير محفوظة على جهازك</h1><p>تعذّر الاتصال بالإنترنت. أعد تحميل الصفحة بعد عودة الاتصال، أو ارجع للرئيسية المحفوظة.</p><p>التلاوات ونصوص القرآن والمحتوى الخارجي تحتاج اتصالًا ما لم تكن محفوظة مسبقًا.</p><a style="color:#d0b27b" href="' + home + '">العودة للرئيسية</a></main></body></html>',
+        { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } },
+      );
+    }
+    throw error;
   }
 }
 
