@@ -134,7 +134,8 @@ function renderSurahGrid(list) {
 function stopAudio() {
   if (currentAudio) {
     currentAudio.pause();
-    currentAudio.src = "";
+    currentAudio.removeAttribute("src");
+    currentAudio.load();
     currentAudio = null;
     audioPlaying = false;
   }
@@ -173,7 +174,19 @@ function populateReciterSelect(select) {
     prepareSurahAudio(currentSurahNum);
   };
 }
-document.addEventListener('reciters:updated', () => populateReciterSelect(q('#reciterSelect')));
+document.addEventListener('reciters:updated', () => {
+  const select = q('#reciterSelect');
+  if (!select) return;
+  populateReciterSelect(select);
+  if (!currentAudio) return;
+  const selected = (window.RECITERS || []).find(reader => String(reader.id) === String(select.value));
+  const expectedUrl = selected && window.getSurahUrl ? window.getSurahUrl(selected, currentSurahNum) : '';
+  if (!selected || currentAudio.dataset.reciterId !== String(selected.id) || currentAudio.getAttribute('src') !== expectedUrl) {
+    stopAudio();
+    updatePlayBtn(q('#btnPlaySurah'), false);
+    if (selected) prepareSurahAudio(currentSurahNum);
+  }
+});
 
 function addRecitationControls(audio) {
   if (!audio || audio.dataset.controlsReady) return;
@@ -228,10 +241,11 @@ function prepareSurahAudio(num) {
   const audio = q('#surahAudio');
   const select = q('#reciterSelect');
   const reciter = getReciterById(select ? select.value : null);
-  if (!audio || !reciter || !window.getSurahUrl ||
+  if (!audio || !reciter || (select && !select.value) || !window.getSurahUrl ||
       (window.hasReciterSurah && !window.hasReciterSurah(reciter, num))) return null;
   currentAudio = audio;
   addRecitationControls(audio);
+  audio.dataset.reciterId = String(reciter.id);
   audio.src = window.getSurahUrl(reciter, num);
   audio.setAttribute('aria-label', 'تلاوة السورة بصوت ' + reciter.name);
   audio.onplay = () => { audioPlaying = true; updatePlayBtn(q('#btnPlaySurah'), true); setStatus(''); };
