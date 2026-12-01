@@ -5,6 +5,7 @@
   "description": "Static Islamic knowledge library and tools platform.",
   "scripts": {
     "generate:search": "node scripts/generate-search-catalog.mjs",
+    "generate:book-pages": "node scripts/generate-book-pages.mjs",
     "inventory": "node scripts/content-inventory.mjs",
     "validate": "node scripts/validate.mjs",
     "generate:sitemap": "node scripts/generate-sitemap.mjs"

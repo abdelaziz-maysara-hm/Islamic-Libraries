@@ -8,6 +8,7 @@ Islamic Libraries is a production static website for Islamic books, Quran readin
 - `assets/js/` — shared behavior and curated data.
 - `adhkar/`, `aqeedah/`, `fatawa/`, `fiqh/`, `hadith/`, `seerah/`, `tafsir/` — topic pages.
 - Root HTML files — primary navigation and product pages.
+- `kitab/` — generated static pages for each book (`kitab/{id}.html`).
 - `scripts/` — repository validation tooling; not required by the published site.
 - `docs/adr/` — architectural decision records.
 
@@ -20,11 +21,13 @@ Use Node.js 20 or newer for validation:
 ```sh
 npm ci
 npm run generate:search
+npm run generate:book-pages
+npm run generate:sitemap
 npm run inventory
 npm run validate
 ```
 
-The search-generation command rebuilds the compact lazy-loaded search catalog from the pinned base-book dataset, local book additions, and all fatwa data files. Run it whenever book or fatwa data changes. The inventory command reports content totals and rejects duplicate or incomplete fatwa records, invalid source URLs, unknown categories, duplicate local book IDs, and a stale homepage fatwa count. The validation command includes this inventory check, then checks JavaScript syntax, CSS structure, essential HTML, SEO, accessibility and external-link security contracts, PWA files, and local links. Pull requests that change public pages or assets also run Lighthouse against representative home, Quran, and book-library routes; performance and best-practice regressions are reported while accessibility and SEO minimums are enforced.
+The search-generation command rebuilds the compact lazy-loaded search catalog from the pinned base-book dataset, local book additions, and all fatwa data files. Run it whenever book or fatwa data changes. `generate:book-pages` writes a static `kitab/{id}.html` page for each catalogued book (unique title, description, and canonical). The legacy `book.html?book=ID` links stay valid and redirect to the new URL. `generate:sitemap` rebuilds `sitemap.xml` from indexable canonicals, including those book pages, and sets `<lastmod>` from each file's last Git commit date. The inventory command reports content totals and rejects duplicate or incomplete fatwa records, invalid source URLs, unknown categories, duplicate local book IDs, and a stale homepage fatwa count. The validation command includes this inventory check, then checks JavaScript syntax, CSS structure, essential HTML, SEO, accessibility and external-link security contracts, PWA files, local links, breadcrumb names, sitemap lastmod values, and that generated book pages and the sitemap are up to date. Pull requests that change public pages or assets also run Lighthouse against representative home, Quran, and book-library routes; performance and best-practice regressions are reported while accessibility and SEO minimums are enforced.
 
 ## Deployment
 

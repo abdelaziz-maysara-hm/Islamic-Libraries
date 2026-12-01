@@ -24,6 +24,33 @@ function assert(condition, message) {
   if (!condition) fail(message);
 }
 
+function collectTypedNodes(node, type, found = []) {
+  if (!node || typeof node !== 'object') return found;
+  if (Array.isArray(node)) {
+    node.forEach((item) => collectTypedNodes(item, type, found));
+    return found;
+  }
+  if (node['@type'] === type || (Array.isArray(node['@type']) && node['@type'].includes(type))) {
+    found.push(node);
+  }
+  Object.values(node).forEach((value) => collectTypedNodes(value, type, found));
+  return found;
+}
+
+function assertBreadcrumbItemsNamed(data, label) {
+  for (const list of collectTypedNodes(data, 'BreadcrumbList')) {
+    const elements = Array.isArray(list.itemListElement) ? list.itemListElement : [];
+    assert(elements.length > 0, `${label}: BreadcrumbList is missing itemListElement`);
+    for (const element of elements) {
+      const item = element?.item;
+      const name = typeof item === 'object' && item ? item.name : element?.name;
+      assert(typeof name === 'string' && name.trim(), `${label}: BreadcrumbList has an unnamed item`);
+      assert(item && typeof item === 'object' && typeof item['@id'] === 'string' && item['@id'], `${label}: BreadcrumbList item must be an object with @id and name`);
+    }
+  }
+}
+
+
 function resolveInternalTarget(htmlFile, href) {
   const cleanHref = href.split('#')[0].split('?')[0];
   if (!cleanHref) return null;
@@ -48,7 +75,6 @@ const jsFiles = files.filter((file) => extname(file) === '.js');
 const cssFiles = files.filter((file) => extname(file) === '.css');
 
 execFileSync(process.execPath, [join(root, 'scripts', 'content-inventory.mjs')], { stdio: 'inherit' });
-execFileSync(process.execPath, [join(root, 'scripts', 'generate-sitemap.mjs'), '--check'], { stdio: 'inherit' });
 
 for (const jsFile of jsFiles) {
   execFileSync(process.execPath, ['--check', jsFile], { stdio: 'pipe' });
@@ -139,11 +165,13 @@ for (const htmlFile of htmlFiles) {
   assert(structuredDataBlocks.length > 0, `${label}: missing JSON-LD structured data`);
   for (const block of structuredDataBlocks) {
     assert(!block[1].includes('yourdomain.com'), `${label}: structured data contains a placeholder domain`);
+    let data;
     try {
-      JSON.parse(block[1]);
+      data = JSON.parse(block[1]);
     } catch (error) {
       fail(`${label}: invalid JSON-LD (${error.message})`);
     }
+    assertBreadcrumbItemsNamed(data, label);
   }
 
   for (const match of source.matchAll(/\bhref\s*=\s*["']([^"']+)["']/gi)) {
@@ -175,6 +203,15 @@ assert(existsSync(join(root, 'sitemap.xml')), 'sitemap.xml is missing');
 const sitemapSource = readFileSync(join(root, 'sitemap.xml'), 'utf8');
 const sitemapUrls = [...sitemapSource.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 assert(new Set(sitemapUrls).size === sitemapUrls.length, 'sitemap.xml contains duplicate URLs');
+const sitemapEntries = [...sitemapSource.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => match[1]);
+assert(sitemapEntries.length === sitemapUrls.length, 'sitemap.xml url entry count does not match loc count');
+for (const entry of sitemapEntries) {
+  const loc = entry.match(/<loc>([^<]+)<\/loc>/)?.[1];
+  const lastmod = entry.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+  assert(loc, 'sitemap.xml has a url entry without loc');
+  assert(/^\d{4}-\d{2}-\d{2}$/.test(lastmod || ''), `sitemap.xml is missing a real lastmod date for ${loc}`);
+  assert(!/[?&]book=/.test(loc), `sitemap.xml still lists a query-string book URL: ${loc}`);
+}
 const staticSitemapCanonicals = canonicalUrls.filter((url) => url !== 'https://islamiclibraries.com/book.html');
 for (const canonicalUrl of staticSitemapCanonicals) {
   assert(sitemapUrls.includes(canonicalUrl), `sitemap.xml is missing canonical URL: ${canonicalUrl}`);
@@ -184,21 +221,27 @@ const searchCatalogSource = readFileSync(join(root, 'assets', 'js', 'search-cata
 const searchCatalogJson = searchCatalogSource.match(/window\.SEARCH_CATALOG\s*=\s*(\[[\s\S]*\]);?\s*$/)?.[1];
 assert(searchCatalogJson, 'Could not parse assets/js/search-catalog.js');
 const searchCatalog = JSON.parse(searchCatalogJson);
-const dynamicBookUrls = new Set(
-  searchCatalog
-    .map((entry) => String(entry.url || ''))
-    .filter((url) => /^book\.html\?book=[^&#]+$/.test(url))
-    .map((url) => 'https://islamiclibraries.com/' + url),
-);
-for (const bookUrl of dynamicBookUrls) {
-  assert(sitemapUrls.includes(bookUrl), `sitemap.xml is missing book URL: ${bookUrl}`);
+const catalogBookIds = [];
+for (const entry of searchCatalog) {
+  const url = String(entry.url || '');
+  const kitab = url.match(/(?:^|\/)kitab\/([^/?#]+)\.html$/);
+  const legacy = url.match(/book\.html\?(?:book|id)=([^&#]+)$/);
+  const id = kitab ? decodeURIComponent(kitab[1]) : (legacy ? decodeURIComponent(legacy[1]) : null);
+  if (!id) continue;
+  catalogBookIds.push(id);
+  assert(kitab, `search catalog book URL must use kitab/{id}.html: ${url}`);
+  const bookPage = join(root, 'kitab', `${id}.html`);
+  assert(existsSync(bookPage), `missing static book page: kitab/${id}.html`);
+  const bookCanonical = 'https://islamiclibraries.com/kitab/' + encodeURIComponent(id) + '.html';
+  assert(sitemapUrls.includes(bookCanonical), `sitemap.xml is missing book URL: ${bookCanonical}`);
 }
+assert(catalogBookIds.length > 0, 'search catalog contains no book entries');
 for (const sitemapUrl of sitemapUrls) {
-  assert(
-    staticSitemapCanonicals.includes(sitemapUrl) || dynamicBookUrls.has(sitemapUrl),
-    `sitemap.xml contains an unexpected URL: ${sitemapUrl}`,
-  );
+  assert(staticSitemapCanonicals.includes(sitemapUrl), `sitemap.xml contains an unexpected URL: ${sitemapUrl}`);
 }
 assert(brokenLinks.length === 0, `Broken internal links:\n${brokenLinks.join('\n')}`);
+
+execFileSync(process.execPath, [join(root, 'scripts', 'generate-book-pages.mjs'), '--check'], { stdio: 'inherit' });
+execFileSync(process.execPath, [join(root, 'scripts', 'generate-sitemap.mjs'), '--check'], { stdio: 'inherit' });
 
 console.log(`Validation passed: ${htmlFiles.length} HTML files, ${cssFiles.length} CSS files, ${jsFiles.length} JavaScript files, SEO, accessibility, security contracts, and all internal links.`);

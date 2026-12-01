@@ -44,7 +44,7 @@ const bookEntries = (bookWindow.ALL_BOOKS || []).map((book) => ({
   type: `كتاب - ${bookCategories.get(book.category) || book.category}`,
   title: `${book.title} — ${book.author}`,
   tags: [book.title, book.author, bookCategories.get(book.category) || book.category],
-  url: `book.html?book=${encodeURIComponent(book.id)}`,
+  url: `kitab/${encodeURIComponent(book.id)}.html`,
 }));
 
 const fatwaEntries = (fatwaWindow.FATAWA_DATA || []).map((fatwa) => ({

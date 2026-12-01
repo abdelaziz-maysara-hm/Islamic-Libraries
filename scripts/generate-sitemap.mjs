@@ -1,5 +1,6 @@
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, extname, join, relative, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { extname, join, relative, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const outputPath = join(root, 'sitemap.xml');
@@ -31,31 +32,67 @@ function escapeXml(value) {
     .replaceAll("'", '&apos;');
 }
 
-const staticUrls = collectFiles(root)
+function todayInCairo() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Cairo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+function gitLastmod(file) {
+  try {
+    const status = execFileSync('git', ['status', '--porcelain', '--', file], {
+      cwd: root,
+      encoding: 'utf8',
+    }).trim();
+    if (status) return todayInCairo();
+    const out = execFileSync('git', ['log', '-1', '--format=%cs', '--', file], {
+      cwd: root,
+      encoding: 'utf8',
+    }).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(out)) return out;
+  } catch {
+    // Untracked or history unavailable.
+  }
+  return todayInCairo();
+}
+
+const staticEntries = collectFiles(root)
   .filter((file) => extname(file) === '.html')
   .filter((file) => !excludedPages.has(relative(root, file).replaceAll('\\', '/')))
-  .map((file) => readFileSync(file, 'utf8'))
-  .filter((source) => !/<meta\b[^>]*\bname=["']robots["'][^>]*\bcontent=["'][^"']*noindex/i.test(source))
-  .map((source) => source.match(/<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["']/i)?.[1])
+  .map((file) => {
+    const source = readFileSync(file, 'utf8');
+    if (/<meta\b[^>]*\bname=["']robots["'][^>]*\bcontent=["'][^"']*noindex/i.test(source)) {
+      return null;
+    }
+    const url = source.match(/<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["']/i)?.[1];
+    if (!url) return null;
+    return { url, lastmod: gitLastmod(file) };
+  })
   .filter(Boolean);
 
-const catalogPath = join(root, 'assets', 'js', 'search-catalog.js');
-if (!existsSync(catalogPath)) throw new Error('assets/js/search-catalog.js is missing');
-const catalogSource = readFileSync(catalogPath, 'utf8');
-const catalogJson = catalogSource.match(/window\.SEARCH_CATALOG\s*=\s*(\[[\s\S]*\]);?\s*$/)?.[1];
-if (!catalogJson) throw new Error('Could not parse window.SEARCH_CATALOG');
-const catalog = JSON.parse(catalogJson);
+const byUrl = new Map();
+for (const entry of staticEntries) {
+  const current = byUrl.get(entry.url);
+  if (!current || entry.lastmod > current.lastmod) {
+    byUrl.set(entry.url, entry);
+  }
+}
 
-const bookUrls = catalog
-  .map((entry) => String(entry.url || ''))
-  .filter((url) => /^book\.html\?book=[^&#]+$/.test(url))
-  .map((url) => 'https://islamiclibraries.com/' + url);
-
-const urls = [...new Set([...staticUrls, ...bookUrls])].sort((a, b) => a.localeCompare(b, 'en'));
+const urls = [...byUrl.values()].sort((a, b) => a.url.localeCompare(b.url, 'en'));
 const output = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...urls.map((url) => '  <url><loc>' + escapeXml(url) + '</loc></url>'),
+  ...urls.map(
+    (entry) =>
+      '  <url><loc>' +
+      escapeXml(entry.url) +
+      '</loc><lastmod>' +
+      entry.lastmod +
+      '</lastmod></url>',
+  ),
   '</urlset>',
   '',
 ].join('\n');
@@ -69,5 +106,12 @@ if (process.argv.includes('--check')) {
   console.log('Sitemap is current: ' + urls.length + ' URLs.');
 } else {
   writeFileSync(outputPath, output, 'utf8');
-  console.log('Generated sitemap: ' + staticUrls.length + ' static pages and ' + bookUrls.length + ' book pages (' + urls.length + ' URLs).');
+  const bookCount = urls.filter((entry) => entry.url.includes('/kitab/')).length;
+  console.log(
+    'Generated sitemap: ' +
+      urls.length +
+      ' URLs (' +
+      bookCount +
+      ' book pages) with git lastmod dates.',
+  );
 }
