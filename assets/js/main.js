@@ -425,7 +425,7 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(function () { if (window.ILFatawaPage) window.ILFatawaPage.refresh(); })
         .catch(function () { updateFatwaCount(); if (window.ILFatawaPage) window.ILFatawaPage.refresh(); });
     }
-    if (path.indexOf('books-all') !== -1 || path.indexOf('book.html') !== -1 || path.indexOf('books') !== -1) {
+    if (path.indexOf('books-all') !== -1 || path.indexOf('book.html') !== -1 || path.indexOf('/kitab/') !== -1 || path.indexOf('books') !== -1) {
       load(root + 'assets/js/books-enhance.js').catch(function () {});
     }
   }

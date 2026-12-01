@@ -291,6 +291,7 @@
 <script src="assets/js/search-data.js"></script>
 <script src="assets/js/topics.js"></script>
 <script src="assets/js/favorites.js"></script>
+<script src="assets/js/book-url.js"></script>
 <script src="assets/js/main.js"></script>
 <script src="assets/js/daily.js"></script>
 <script>renderDailyContent('dailyContent');
@@ -304,7 +305,7 @@
   list.forEach(function(item){
     var a = document.createElement('a');
     a.className = 'cat-card';
-    a.href = 'book.html?book=' + item.id;
+    a.href = (window.ILBookUrl && window.ILBookUrl.href(item.id)) || ('kitab/' + encodeURIComponent(String(item.id)) + '.html');
     var icon = document.createElement('div');
     icon.className = 'cat-icon';
     icon.setAttribute('aria-hidden', 'true');

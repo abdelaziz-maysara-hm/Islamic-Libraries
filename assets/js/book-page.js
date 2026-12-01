@@ -1,5 +1,6 @@
 /* =============================================================
-   صفحة تفاصيل الكتاب — book.html?book=N  (أو ?id=N)
+   صفحة تفاصيل الكتاب — kitab/{id}.html
+   الرابط القديم book.html?book=N (أو ?id=N) يحوّل إلى الصفحة الثابتة.
    ============================================================= */
 (function () {
   function escapeHtml(value) {
@@ -30,15 +31,20 @@
     if (!root) return;
 
     const books = window.ALL_BOOKS || [];
-    const id = qs('book') || qs('id');
+    const id = (window.ILBookUrl && window.ILBookUrl.idFromLocation()) || qs('book') || qs('id');
+    if (window.ILBookUrl && window.ILBookUrl.isBookShell() && id) {
+      location.replace(window.ILBookUrl.href(id));
+      return;
+    }
     const book = books.find(function (b) { return String(b.id) === String(id); });
+    const catalogHref = (window.SITE_ROOT || '') + 'books-all.html';
 
     if (!book) {
       root.innerHTML =
         '<div class="wrap" style="padding:40px 20px;text-align:center">' +
         '<h1>الكتاب غير موجود</h1>' +
         '<p style="color:var(--muted)">تأكد من الرابط أو ارجع لقائمة الكتب.</p>' +
-        '<p style="margin-top:16px"><a href="books-all.html" style="color:var(--teal);font-weight:700">تصفح كل الكتب ←</a></p>' +
+        '<p style="margin-top:16px"><a href="' + catalogHref + '" style="color:var(--teal);font-weight:700">تصفح كل الكتب ←</a></p>' +
         '</div>';
       return;
     }
@@ -51,7 +57,12 @@
     const sourceMismatch = book.sourceStatus === 'mismatch';
     const hasShamela = Boolean(shamelaId) && !sourceMismatch;
     const sourceUrl = hasShamela ? 'https://shamela.ws/book/' + safeShamela : '';
-    const pageUrl = location.origin + location.pathname + '?book=' + encodeURIComponent(String(book.id));
+    const pageUrl = (window.ILBookUrl && window.ILBookUrl.canonical(book.id))
+      || ('https://islamiclibraries.com/kitab/' + encodeURIComponent(String(book.id)) + '.html');
+    function bookHref(bookId) {
+      return (window.ILBookUrl && window.ILBookUrl.href(bookId))
+        || ((window.SITE_ROOT || '') + 'kitab/' + encodeURIComponent(String(bookId)) + '.html');
+    }
     const pageDescription = book.title + ' لـ ' + book.author + ' — بيانات الكتاب والمصدر وكتب ذات صلة في المكتبة الجامعة.';
 
     document.title = book.title + ' — ' + book.author + ' | المكتبة الجامعة';
@@ -104,7 +115,7 @@
       byAuthorHtml = '<div class="section-head"><span class="eyebrow">لنفس المؤلف</span><h2>كتب أخرى لـ' + safeAuthor + '</h2></div>' +
         '<div class="books-grid">' +
         byAuthor.map(function (b) {
-          return '<a class="book-card-item" href="book.html?book=' + encodeURIComponent(String(b.id)) + '" style="text-decoration:none">' +
+          return '<a class="book-card-item" href="' + bookHref(b.id) + '" style="text-decoration:none">' +
             '<span class="book-cat-badge">' + escapeHtml(catLabel(b.category)) + '</span>' +
             '<span class="book-title">' + escapeHtml(b.title) + '</span>' +
             '<span class="book-author">✍️ ' + escapeHtml(b.author) + '</span>' +
@@ -118,7 +129,7 @@
       relatedHtml = '<div class="section-head" style="margin-top:36px"><span class="eyebrow">من نفس القسم</span><h2>كتب ذات صلة</h2></div>' +
         '<div class="books-grid">' +
         related.map(function (b) {
-          return '<a class="book-card-item" href="book.html?book=' + encodeURIComponent(String(b.id)) + '" style="text-decoration:none">' +
+          return '<a class="book-card-item" href="' + bookHref(b.id) + '" style="text-decoration:none">' +
             '<span class="book-cat-badge">' + escapeHtml(catLabel(b.category)) + '</span>' +
             '<span class="book-title">' + escapeHtml(b.title) + '</span>' +
             '<span class="book-author">✍️ ' + escapeHtml(b.author) + '</span>' +

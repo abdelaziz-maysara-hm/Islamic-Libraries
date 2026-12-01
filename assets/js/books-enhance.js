@@ -17,7 +17,8 @@
 
       var a = document.createElement('a');
       a.className = 'book-link book-detail-link';
-      a.href = 'book.html?book=' + meta.id;
+      a.href = (window.ILBookUrl && window.ILBookUrl.href(meta.id))
+        || ((window.SITE_ROOT || '') + 'kitab/' + encodeURIComponent(String(meta.id)) + '.html');
       a.textContent = '📄 صفحة الكتاب';
       a.style.color = 'var(--teal)';
 

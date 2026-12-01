@@ -178,6 +178,7 @@
 <script src="assets/js/topics.js"></script>
 <script src="assets/js/books-data.js?v=20261119"></script>
 <script src="assets/js/favorites.js"></script>
+<script src="assets/js/book-url.js"></script>
 <script src="assets/js/main.js"></script>
 <script>
 (function () {
@@ -379,7 +380,7 @@
     var pageItems = books.slice(start, start + PER_PAGE);
 
     grid.innerHTML = pageItems.map(function (b) {
-      return '<a class="book-card-item" href="book.html?book=' + encodeURIComponent(String(b.id)) + '">' +
+      return '<a class="book-card-item" href="' + ('kitab/' + encodeURIComponent(String(b.id)) + '.html') + '">' +
         '<span class="book-cat-badge">' + escapeHtml(catLabel(b.category)) + '</span>' +
         '<div class="book-title">' + escapeHtml(b.title || '') + '</div>' +
         '<div class="book-author">' + escapeHtml(b.author || '') + '</div>' +
