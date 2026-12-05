@@ -3,18 +3,14 @@
 (function (root) {
   function idFromLocation(loc) {
     loc = loc || (typeof location !== 'undefined' ? location : {});
-    var search = loc.search || '';
-    var params;
-    try {
-      params = new URLSearchParams(search);
-    } catch (e) {
-      params = { get: function () { return null; } };
-    }
-    var q = params.get('book') || params.get('id');
-    if (q) return q;
     var path = loc.pathname || '';
-    var match = path.match(/\/kitab\/([^/]+)\.html$/);
-    return match ? decodeURIComponent(match[1]) : null;
+    var match = path.match(/(?:^|\/)kitab\/([^/]+)\.html$/);
+    if (match) {
+      try { return decodeURIComponent(match[1]); } catch (e) { return null; }
+    }
+    if (!isBookShell(loc)) return null;
+    var params = new URLSearchParams(loc.search || '');
+    return params.get('book') || params.get('id');
   }
 
   function href(id, siteRoot) {

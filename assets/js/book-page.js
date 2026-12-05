@@ -12,34 +12,42 @@
       .replace(/'/g, '&#39;');
   }
 
-  function qs(name) {
-    try {
-      return new URLSearchParams(location.search).get(name);
-    } catch (e) {
-      return null;
-    }
-  }
-
   function catLabel(id) {
     const cats = window.BOOKS_CATEGORIES || [];
     const c = cats.find(function (x) { return x.id === id; });
     return c ? (c.icon + ' ' + c.label) : id;
   }
 
+  function showCatalogNotice(root) {
+    const details = root.querySelector('.hero .wrap');
+    if (!details || details.querySelector('.book-catalog-notice')) return;
+    const notice = document.createElement('p');
+    notice.className = 'book-reader-note book-catalog-notice';
+    notice.setAttribute('role', 'status');
+    notice.textContent = 'تعذّر تحميل التفاصيل الإضافية من الفهرس الآن. بيانات الكتاب الأساسية ما زالت متاحة.';
+    details.appendChild(notice);
+  }
+
   function render() {
     const root = document.getElementById('bookPage');
-    if (!root) return;
+    if (!root || !window.ILBookUrl) return;
 
     const books = window.ALL_BOOKS || [];
-    const id = (window.ILBookUrl && window.ILBookUrl.idFromLocation()) || qs('book') || qs('id');
-    if (window.ILBookUrl && window.ILBookUrl.isBookShell() && id) {
+    const id = window.ILBookUrl.idFromLocation();
+    const isShell = window.ILBookUrl.isBookShell();
+    if (isShell && id) {
       location.replace(window.ILBookUrl.href(id));
       return;
     }
     const book = books.find(function (b) { return String(b.id) === String(id); });
-    const catalogHref = (window.SITE_ROOT || '') + 'books-all.html';
+    const siteRoot = escapeHtml(window.SITE_ROOT || '');
+    const catalogHref = siteRoot + 'books-all.html';
 
     if (!book) {
+      if (!isShell) {
+        showCatalogNotice(root);
+        return;
+      }
       root.innerHTML =
         '<div class="wrap" style="padding:40px 20px;text-align:center">' +
         '<h1>الكتاب غير موجود</h1>' +
@@ -141,7 +149,7 @@
     root.innerHTML =
       '<section class="hero" style="padding-bottom:10px">' +
       '<div class="wrap">' +
-      '<span class="crumb"><a href="books.html">الكتب</a> ← <a href="books-all.html">الكل</a> ← ' + safeTitle + '</span>' +
+      '<span class="crumb"><a href="' + siteRoot + 'books.html">الكتب</a> ← <a href="' + catalogHref + '">الكل</a> ← ' + safeTitle + '</span>' +
       '<span class="eyebrow">' + safeCategory + '</span>' +
       '<h1>' + safeTitle + '</h1>' +
       '<p style="font-size:16px">✍️ ' + safeAuthor + '</p>' +
@@ -194,18 +202,20 @@
     }
   }
 
-  /* Wait for the async catalog (see books-data.js) before rendering, so a
-     valid ?book=N never shows "الكتاب غير موجود" just because data is late. */
-  var started = false;
-  function start() {
-    if (started) return;
-    started = true;
-    render();
-  }
   function boot() {
-    if (window.BOOKS_READY) { start(); return; }
-    document.addEventListener('books:ready', start, { once: true });
-    setTimeout(start, 15000); /* safety net if the loader never reports */
+    if (window.BOOKS_READY || window.ILBookUrl?.isBookShell()) {
+      render();
+      return;
+    }
+    // Keep the ready listener after a timeout so slow data can still enhance the page.
+    const timeout = setTimeout(function () {
+      const root = document.getElementById('bookPage');
+      if (root) showCatalogNotice(root);
+    }, 15000);
+    document.addEventListener('books:ready', function () {
+      clearTimeout(timeout);
+      render();
+    }, { once: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
