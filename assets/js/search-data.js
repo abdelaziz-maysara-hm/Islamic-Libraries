@@ -49,6 +49,11 @@ window.SITE_INDEX = [
   { type: "فيديو - فقه", title: "شرح أحكام الصلاة", tags: ["فقه", "صلاة", "فيديو"], url: "videos-fiqh.html" },
   { type: "فيديو - سيرة", title: "دروس في السيرة النبوية", tags: ["سيرة", "فيديو"], url: "videos-seerah.html" },
   { type: "فيديو - عقيدة", title: "شرح نواقض الإسلام", tags: ["عقيدة", "فيديو"], url: "videos-aqeedah.html" },
+  { type: "فيديو - تفسير", title: "تفسير سورة الفاتحة", tags: ["الفاتحة", "الشعراوي", "فيديو"], url: "videos-tafsir.html#al-fatihah-ash-sharawi" },
+  { type: "فيديو - تفسير", title: "تفسير سورة الإخلاص", tags: ["الإخلاص", "الشعراوي", "فيديو"], url: "videos-tafsir.html#al-ikhlas-ash-sharawi" },
+  { type: "فيديو - فقه", title: "تربية الأبناء على الصلاة", tags: ["الصلاة", "الأبناء", "ابن باز", "فيديو"], url: "videos-fiqh.html#teaching-children-prayer" },
+  { type: "فيديو - فقه", title: "فضل صيام الأيام البيض", tags: ["الصيام", "الأيام البيض", "ابن باز", "فيديو"], url: "videos-fiqh.html#white-days-fasting" },
+  { type: "فيديو - سيرة", title: "فقه السيرة النبوية: مقدمة في أهمية دراسة السيرة", tags: ["السيرة", "مقدمة", "البوطي", "فيديو"], url: "videos-seerah.html#intro-fiqh-seerah" },
 
   // ---- Fatawa ----
   { type: "فتوى - عبادات", title: "حكم الجمع بين الصلاتين للمسافر", tags: ["فتوى", "صلاة", "سفر"], url: "fatawa.html#f-safar" },

@@ -45,7 +45,9 @@ function renderPage(book) {
   const pageTitle = author
     ? `${title} — ${author} | المكتبات الإسلامية`
     : `${title} — المكتبات الإسلامية`;
-  const description = author
+  const description = book.uncertainAttribution
+    ? `${title} — ${author} — بيانات المصدر في المكتبات الإسلامية.`
+    : author
     ? `${title} لـ ${author} — كتاب في ${category} من فهرس المكتبات الإسلامية، مع بيانات المصدر ورابط القراءة عند توفره.`
     : `${title} — كتاب في ${category} من فهرس المكتبات الإسلامية، مع بيانات المصدر ورابط القراءة عند توفره.`;
   const canonical = `https://islamiclibraries.com/kitab/${encodeURIComponent(id)}.html`;
@@ -53,7 +55,7 @@ function renderPage(book) {
     '@context': 'https://schema.org',
     '@type': 'Book',
     name: title,
-    author: author ? { '@type': 'Person', name: author } : undefined,
+    author: author && !book.uncertainAttribution ? { '@type': 'Person', name: author } : undefined,
     inLanguage: 'ar',
     url: canonical,
     description,
@@ -244,6 +246,7 @@ for (const entry of catalog) {
     title,
     author,
     category: categoryLabel(entry.type),
+    uncertainAttribution: entry.uncertainAttribution === true,
   });
 }
 

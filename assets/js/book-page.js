@@ -18,6 +18,30 @@
     return c ? (c.icon + ' ' + c.label) : id;
   }
 
+  function readingSource(book) {
+    if (book.sourceStatus === 'mismatch') return null;
+    if (/^\d+$/.test(String(book.shamela || ''))) {
+      return { label: 'المكتبة الشاملة', url: 'https://shamela.ws/book/' + book.shamela };
+    }
+    if (!book.externalSource) return null;
+    const sources = new Map([
+      ['waqfeya.net', ['المكتبة الوقفية', '/books/']],
+      ['amgadcenter.com', ['فهارس المخطوطات', '/faharas/']],
+      ['alminhaj.com', ['دار المنهاج', '/']],
+      ['sarhaan.com', ['موقع هيثم سرحان', '/ab/']],
+      ['ketabonline.com', ['كتاب أونلاين', '/ar/books/']],
+    ]);
+    try {
+      const url = new URL(book.externalSource);
+      const source = sources.get(url.hostname);
+      if (url.protocol !== 'https:' || url.port || url.username || url.password ||
+          !source || !url.pathname.startsWith(source[1])) return null;
+      return { label: source[0], url: url.href, catalogOnly: book.sourceKind === 'catalog' };
+    } catch (_) {
+      return null;
+    }
+  }
+
   function showCatalogNotice(root) {
     const details = root.querySelector('.hero .wrap');
     if (!details || details.querySelector('.book-catalog-notice')) return;
@@ -60,18 +84,17 @@
     const safeTitle = escapeHtml(book.title);
     const safeAuthor = escapeHtml(book.author);
     const safeCategory = escapeHtml(catLabel(book.category));
-    const shamelaId = String(book.shamela || '').trim();
-    const safeShamela = encodeURIComponent(shamelaId);
-    const sourceMismatch = book.sourceStatus === 'mismatch';
-    const hasShamela = Boolean(shamelaId) && !sourceMismatch;
-    const sourceUrl = hasShamela ? 'https://shamela.ws/book/' + safeShamela : '';
+    const source = readingSource(book);
+    const sourceStatus = book.sourceStatus === 'mismatch' ? 'الرابط السابق غير مطابق — المصدر قيد التحقق'
+      : source ? (book.sourceReviewedOn ? 'تمت مراجعة بيانات المصدر بتاريخ ' + book.sourceReviewedOn : 'مدرج — بانتظار التحقق اليدوي')
+      : 'لا يوجد رابط قراءة';
     const pageUrl = (window.ILBookUrl && window.ILBookUrl.canonical(book.id))
       || ('https://islamiclibraries.com/kitab/' + encodeURIComponent(String(book.id)) + '.html');
     function bookHref(bookId) {
       return (window.ILBookUrl && window.ILBookUrl.href(bookId))
         || ((window.SITE_ROOT || '') + 'kitab/' + encodeURIComponent(String(bookId)) + '.html');
     }
-    const pageDescription = book.title + ' لـ ' + book.author + ' — بيانات الكتاب والمصدر وكتب ذات صلة في المكتبات الإسلامية.';
+    const pageDescription = book.title + ' — ' + book.author + ' — بيانات الكتاب والمصدر وكتب ذات صلة في المكتبات الإسلامية.';
 
     document.title = book.title + ' — ' + book.author + ' | المكتبات الإسلامية';
     const desc = document.querySelector('meta[name="description"]');
@@ -92,17 +115,17 @@
       '@context': 'https://schema.org',
       '@type': 'Book',
       name: book.title,
-      author: { '@type': 'Person', name: book.author },
+      author: book.uncertainAttribution ? undefined : { '@type': 'Person', name: book.author },
       genre: catLabel(book.category),
       url: pageUrl,
       inLanguage: 'ar',
-      sameAs: sourceUrl || undefined,
+      sameAs: source && !source.catalogOnly ? source.url : undefined,
       isPartOf: { '@type': 'CollectionPage', url: 'https://islamiclibraries.com/books.html' }
     });
     document.head.appendChild(structured);
 
     const isFav = window.ILFavorites && window.ILFavorites.isFavorite('book', book.id);
-    const byAuthor = books
+    const byAuthor = (book.uncertainAttribution ? [] : books)
       .filter(function (b) { return b.author === book.author && b.id !== book.id; })
       .slice(0, 6);
     const related = books
@@ -154,7 +177,7 @@
       '<h1>' + safeTitle + '</h1>' +
       '<p style="font-size:16px">✍️ ' + safeAuthor + '</p>' +
       '<div class="book-actions">' +
-      (hasShamela ? '<a class="btn-calc" style="text-decoration:none;display:inline-block" href="' + sourceUrl + '" target="_blank" rel="noopener noreferrer">📖 اقرأ في المكتبة الشاملة</a>' : '') +
+      (source ? '<a class="btn-calc" style="text-decoration:none;display:inline-block" href="' + escapeHtml(source.url) + '" target="_blank" rel="noopener noreferrer">📖 ' + escapeHtml(source.catalogOnly ? 'بطاقة الكتاب لدى ' + source.label : 'افتح الكتاب في ' + source.label) + '</a>' : '') +
       '<button type="button" class="fav-btn-page book-secondary-btn' + (isFav ? ' is-fav' : '') + '" id="bookFavBtn">' +
       (isFav ? '♥ في المفضلة' : '♡ أضف للمفضلة') +
       '</button>' +
@@ -162,11 +185,13 @@
       '</div>' +
       '<div class="book-source-panel" aria-label="بيانات مصدر الكتاب">' +
       '<div class="book-source-grid">' +
-      '<div class="book-source-item"><span>مصدر القراءة</span><strong>' + (hasShamela ? 'المكتبة الشاملة' : 'غير متاح حاليًا') + '</strong></div>' +
-      '<div class="book-source-item"><span>حالة الرابط</span><strong>' + (sourceMismatch ? 'الرابط السابق غير مطابق — المصدر قيد التحقق' : (hasShamela ? (book.sourceReviewedOn ? 'تمت مطابقة العنوان والمؤلف مع المصدر بتاريخ ' + escapeHtml(book.sourceReviewedOn) : 'مدرج — بانتظار التحقق اليدوي') : 'لا يوجد رابط قراءة')) + '</strong></div>' +
-      '<div class="book-source-item"><span>القراءة داخل الموقع</span><strong>قيد التنسيق مع المصدر</strong></div>' +
-      '</div></div>' +
-      '<p class="book-reader-note"><strong>لماذا يفتح المصدر خارجيًا الآن؟</strong> نعمل على إتاحة قارئ داخل المكتبات الإسلامية بعد الحصول على إذن مكتوب وطريقة تكامل معتمدة من المكتبة الشاملة، مع الحفاظ على حقوق الكتب ونسبة النصوص إلى مصادرها.</p>' +
+      '<div class="book-source-item"><span>المصدر</span><strong>' + escapeHtml(source ? source.label : 'غير متاح حاليًا') + '</strong></div>' +
+      '<div class="book-source-item"><span>حالة الرابط</span><strong>' + escapeHtml(sourceStatus) + '</strong></div>' +
+      '<div class="book-source-item"><span>القراءة داخل الموقع</span><strong>غير متاحة حاليًا</strong></div>' +
+      '</div>' +
+      (book.sourceNote ? '<p class="book-reader-note">' + escapeHtml(book.sourceNote) + '</p>' : '') +
+      '</div>' +
+      '<p class="book-reader-note"><strong>لماذا يفتح المصدر خارجيًا؟</strong> المكتبات الإسلامية تعرض بيانات الكتاب، ولا تستضيف نصه هنا.</p>' +
       '</div></section>' +
       '<section style="padding-top:10px"><div class="wrap">' + byAuthorHtml + relatedHtml + '</div></section>';
 

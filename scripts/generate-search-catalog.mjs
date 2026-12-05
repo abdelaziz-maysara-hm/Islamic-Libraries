@@ -30,6 +30,7 @@ const bookEntries = (bookWindow.ALL_BOOKS || []).map((book) => ({
   title: `${book.title} — ${book.author}`,
   tags: [book.title, book.author, bookCategories.get(book.category) || book.category],
   url: `kitab/${encodeURIComponent(book.id)}.html`,
+  ...(book.uncertainAttribution ? { uncertainAttribution: true } : {}),
 }));
 
 const fatwaEntries = (fatwaWindow.FATAWA_DATA || []).map((fatwa) => ({
