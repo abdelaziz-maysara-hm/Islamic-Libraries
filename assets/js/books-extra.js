@@ -32,13 +32,20 @@
     {id:204, title:"ذخائر العقبى في مناقب ذوي القربى", author:"محب الدين الطبري", category:"seerah", shamela:1001}
     ,{"id":205,"title":"تهافت الفلاسفة","author":"أبو حامد الغزالي","category":"aqeedah","shamela":11055},
     {"id":206,"title":"أسماء مؤلفات شيخ الإسلام ابن تيمية","author":"ابن قيم الجوزية","category":"seerah","shamela":10713},
-    {"id":207,"title":"المنقذ من الضلال","author":"أبو حامد الغزالي","category":"aqeedah","shamela":9246}
+    {"id":207,"title":"المنقذ من الضلال","author":"أبو حامد الغزالي","category":"aqeedah","shamela":9246},
+    {"id":208,"title":"التبيان في آداب حملة القرآن","author":"النووي","category":"tafsir","shamela":1969},
+    {"id":209,"title":"أدب الدنيا والدين","author":"الماوردي","category":"adhkar","shamela":765},
+    {"id":210,"title":"حلية طالب العلم","author":"بكر أبو زيد","category":"adhkar","shamela":9884},
+    {"id":211,"title":"الشمائل المحمدية والخصائل المصطفوية","author":"الترمذي","category":"seerah","shamela":13037},
+    {"id":212,"title":"الموافقات","author":"الشاطبي","category":"usul","shamela":11435},
+    {"id":213,"title":"معالم التنزيل في تفسير القرآن","author":"البغوي","category":"tafsir","shamela":41}
   ];
   if (Array.isArray(window.ALL_BOOKS)) {
-    var existing = {};
-    window.ALL_BOOKS.forEach(function (b) { existing[b.shamela] = true; });
+    var existing = new Set(window.ALL_BOOKS.map(function (book) { return book.id; }));
     extra.forEach(function (b) {
-      if (!existing[b.shamela]) window.ALL_BOOKS.push(b);
+      if (existing.has(b.id)) return;
+      existing.add(b.id);
+      window.ALL_BOOKS.push(b);
     });
 
     /* تصحيحات لأرقام شاملة خاطئة في الملف الأساسي المُثبَّت (books-data.js) --
@@ -79,11 +86,47 @@
       if (book) { Object.assign(book, replacement); delete book.sourceStatus; }
     });
 
-    // Identity checks recorded in ROADMAP/CHANGELOG; not a review of full religious text.
+    // See docs/book-source-audit-2026-12-05.md for coverage, exceptions and provenance.
+    var auditedLinks = {
+      8: 25794, 11: 5756, 12: 21715, 14: 1263, 22: 3722, 30: 12843, 34: 7360,
+      42: 21589, 55: 23635, 60: 23623, 61: 11728, 62: 11314, 64: 21821, 66: 18686,
+      72: 9873, 75: 9767, 76: 1499, 77: 12406, 78: 10637, 81: 10549, 82: 13011,
+      85: 22666, 86: 323, 87: 8206, 88: 6397, 93: 2864, 97: 18128, 110: 13132,
+      113: 13058, 114: 13027, 115: 13039, 122: 25787, 123: 133411, 125: 1687, 127: 23636,
+      143: 6876, 145: 21615, 153: 8248, 154: 5782, 155: 13041, 158: 5907, 159: 2911,
+      160: 1666, 161: 8502, 170: 11363
+    };
+    var auditedFields = {
+      26: {"sourceStatus": "mismatch", "sourceNote": "لم نعثر على بطاقة مطابقة لهذا العنوان واسم المؤلف؛ لم نضع كتابًا آخر مكانه."},
+      32: {"author": "ابن أبي عمر، شمس الدين عبد الرحمن بن قدامة المقدسي"},
+      39: {"author": "جماعة من علماء الهند"},
+      41: {"externalSource": "https://waqfeya.net/books/الوجيز-في-فقه-الإمام-الشافعي-ط-الأرقم/4352fba907af448e9499f9f5fcaf844a"},
+      63: {"externalSource": "https://amgadcenter.com/faharas/145449/التحبير-في-علوم-التفسير", "sourceKind": "catalog", "sourceNote": "فهرس مخطوطة للكتاب محفوظة في دار الكتب الوطنية بتونس؛ ليس رابطًا لنص الكتاب."},
+      72: {"author": "نور الدين علي بن إبراهيم الحلبي"},
+      95: {"title": "شرح العقيدة الأصفهانية"},
+      124: {"externalSource": "https://waqfeya.net/books/مسلم-الثبوت/f8766a9933e94a86969e1de2fe132f1d"},
+      130: {"sourceStatus": "mismatch", "sourceNote": "الرابط السابق لشرح آخر؛ لم تتأكد هوية هذا الشرح واسم مؤلفه."},
+      131: {"title": "شرح قطر الندى وبل الصدى"},
+      145: {"title": "منتخب الكلام في تفسير الأحلام", "author": "منسوب إلى ابن سيرين ولا تصح نسبته", "uncertainAttribution": true, "sourceNote": "تنص بطاقة المصدر على عدم صحة نسبة الكتاب إلى ابن سيرين."},
+      154: {"title": "التاريخ الأوسط للبخاري (طُبع باسم التاريخ الصغير)"},
+      156: {"externalSource": "https://alminhaj.com/oYvzrG", "sourceNote": "رابط إلى بطاقة الطبعة لدى الناشر، وليس إلى نص مستضاف هنا.", "sourceKind": "catalog"},
+      161: {"title": "مجلة الأحكام العدلية", "author": "لجنة من علماء الدولة العثمانية"},
+      162: {"title": "تعليق مختصر على لمعة الاعتقاد"},
+      163: {"externalSource": "https://sarhaan.com/ab/منظومة-القواعد-الفقهية-للسعدي/"},
+      171: {"externalSource": "https://ketabonline.com/ar/books/67312"},
+      200: {"sourceNote": "الفتاوى لمحمد بن إسماعيل العمراني، وجمعها ورتّبها عبد الله قاسم ذبيان."},
+      202: {"sourceNote": "أصل الكتاب لصفي الرحمن المباركفوري. أضاف الدروس والمخططات علاء الدين محمود زعتري وغسان محمد رشيد الحموي."},
+      206: {"author": "ابن رشيق المغربي (نُشر منسوبًا إلى ابن القيم)", "uncertainAttribution": true, "sourceNote": "تعرض الشاملة طبعة نسبته إلى ابن القيم، ويَنسب تحقيق جامع المسائل هذا النص إلى ابن رشيق المغربي."}
+    };
     window.ALL_BOOKS.forEach(function (book) {
-      if (book.id >= 176 && book.id <= 204) book.sourceReviewedOn = '2026-11-21';
-      if (book.id >= 205 && book.id <= 207 || [99, 100, 101, 146, 148, 172].includes(book.id)) book.sourceReviewedOn = '2026-11-26';
-      if ([7, 9, 28, 45, 54, 56, 59].includes(book.id)) book.sourceReviewedOn = '2026-12-05';
+      if (Object.prototype.hasOwnProperty.call(auditedLinks, book.id)) {
+        book.shamela = auditedLinks[book.id];
+      }
+      if (Object.prototype.hasOwnProperty.call(auditedFields, book.id)) {
+        Object.assign(book, auditedFields[book.id]);
+      }
+      if (book.externalSource) delete book.shamela;
+      if (book.id >= 1 && book.id <= 213 && book.sourceStatus !== 'mismatch') book.sourceReviewedOn = '2026-12-05';
     });
   }
 })();

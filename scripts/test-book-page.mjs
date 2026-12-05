@@ -33,7 +33,7 @@ function open({ path = '/kitab/99.html', search = '', ready = false, books = [] 
   };
   let timeout;
   const context = {
-    window, document, location, URLSearchParams,
+    window, document, location, URL, URLSearchParams,
     setTimeout(fn) { timeout = fn; return 1; },
     clearTimeout() { timeout = undefined; },
   };
@@ -83,4 +83,33 @@ test('both legacy query parameters still redirect to the static page', () => {
   for (const search of ['?book=99', '?id=99']) {
     assert.equal(open({ path: '/book.html', search }).location.redirect, 'kitab/99.html');
   }
+});
+
+test('mismatches cannot emit a reading link or structured source', () => {
+  const result = open({ ready: true, books: [{ ...book, sourceStatus: 'mismatch' }] });
+  assert.doesNotMatch(result.page.innerHTML, /shamela\.ws/);
+  assert.match(result.page.innerHTML, /الرابط السابق غير مطابق/);
+  assert.equal(JSON.parse(result.head[0].textContent).sameAs, undefined);
+});
+
+test('alternate catalog records are labeled, allowlisted, and not presented as the book text', () => {
+  const externalSource = 'https://alminhaj.com/oYvzrG';
+  const result = open({ ready: true, books: [{ ...book, shamela: undefined, externalSource, sourceKind: 'catalog' }] });
+  assert.match(result.page.innerHTML, /بطاقة الكتاب لدى دار المنهاج/);
+  assert.match(result.page.innerHTML, /https:\/\/alminhaj\.com\/oYvzrG/);
+  assert.equal(JSON.parse(result.head[0].textContent).sameAs, undefined);
+  for (const invalid of ['javascript:alert(1)', 'https://alminhaj.com@evil.test/', 'https://waqfeya.net.evil.test/books/42']) {
+    const invalidResult = open({ ready: true, books: [{ ...book, shamela: undefined, externalSource: invalid }] });
+    assert.doesNotMatch(invalidResult.page.innerHTML, /href="(?:https|javascript):/);
+  }
+});
+
+test('uncertain attribution stays visible without an asserted schema author', () => {
+  const result = open({ ready: true, books: [{
+    ...book, author: 'نسبة مختلف فيها', uncertainAttribution: true, sourceNote: 'بيان <المصدر>',
+  }] });
+  assert.match(result.page.innerHTML, /نسبة مختلف فيها/);
+  assert.match(result.page.innerHTML, /بيان &lt;المصدر&gt;/);
+  assert.equal(JSON.parse(result.head[0].textContent).author, undefined);
+  assert.match(JSON.parse(result.head[0].textContent).sameAs, /shamela\.ws/);
 });
