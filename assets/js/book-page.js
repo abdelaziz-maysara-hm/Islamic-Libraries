@@ -63,9 +63,9 @@
       return (window.ILBookUrl && window.ILBookUrl.href(bookId))
         || ((window.SITE_ROOT || '') + 'kitab/' + encodeURIComponent(String(bookId)) + '.html');
     }
-    const pageDescription = book.title + ' لـ ' + book.author + ' — بيانات الكتاب والمصدر وكتب ذات صلة في المكتبة الجامعة.';
+    const pageDescription = book.title + ' لـ ' + book.author + ' — بيانات الكتاب والمصدر وكتب ذات صلة في المكتبات الإسلامية.';
 
-    document.title = book.title + ' — ' + book.author + ' | المكتبة الجامعة';
+    document.title = book.title + ' — ' + book.author + ' | المكتبات الإسلامية';
     const desc = document.querySelector('meta[name="description"]');
     if (desc) desc.setAttribute('content', pageDescription);
     const canonical = document.querySelector('link[rel="canonical"]');
@@ -73,7 +73,7 @@
     const ogUrl = document.querySelector('meta[property="og:url"]');
     if (ogUrl) ogUrl.setAttribute('content', pageUrl);
     const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.setAttribute('content', book.title + ' — المكتبة الجامعة');
+    if (ogTitle) ogTitle.setAttribute('content', book.title + ' — المكتبات الإسلامية');
     const ogDescription = document.querySelector('meta[property="og:description"]');
     if (ogDescription) ogDescription.setAttribute('content', pageDescription);
 
@@ -158,14 +158,14 @@
       '<div class="book-source-item"><span>حالة الرابط</span><strong>' + (sourceMismatch ? 'الرابط السابق غير مطابق — المصدر قيد التحقق' : (hasShamela ? (book.sourceReviewedOn ? 'تمت مطابقة العنوان والمؤلف مع المصدر بتاريخ ' + escapeHtml(book.sourceReviewedOn) : 'مدرج — بانتظار التحقق اليدوي') : 'لا يوجد رابط قراءة')) + '</strong></div>' +
       '<div class="book-source-item"><span>القراءة داخل الموقع</span><strong>قيد التنسيق مع المصدر</strong></div>' +
       '</div></div>' +
-      '<p class="book-reader-note"><strong>لماذا يفتح المصدر خارجيًا الآن؟</strong> نعمل على إتاحة قارئ داخل المكتبة الجامعة بعد الحصول على إذن مكتوب وطريقة تكامل معتمدة من المكتبة الشاملة، مع الحفاظ على حقوق الكتب ونسبة النصوص إلى مصادرها.</p>' +
+      '<p class="book-reader-note"><strong>لماذا يفتح المصدر خارجيًا الآن؟</strong> نعمل على إتاحة قارئ داخل المكتبات الإسلامية بعد الحصول على إذن مكتوب وطريقة تكامل معتمدة من المكتبة الشاملة، مع الحفاظ على حقوق الكتب ونسبة النصوص إلى مصادرها.</p>' +
       '</div></section>' +
       '<section style="padding-top:10px"><div class="wrap">' + byAuthorHtml + relatedHtml + '</div></section>';
 
     const shareBtn = document.getElementById('bookShareBtn');
     if (shareBtn) {
       shareBtn.addEventListener('click', function () {
-        const shareData = { title: book.title + ' — المكتبة الجامعة', text: book.title + ' لـ ' + book.author, url: pageUrl };
+        const shareData = { title: book.title + ' — المكتبات الإسلامية', text: book.title + ' لـ ' + book.author, url: pageUrl };
         if (navigator.share) {
           navigator.share(shareData).catch(function () {});
           return;
