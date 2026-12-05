@@ -6,12 +6,6 @@ const root = resolve(import.meta.dirname, '..');
 const jsRoot = join(root, 'assets', 'js');
 const naturalSort = new Intl.Collator('en', { numeric: true }).compare;
 
-function runSource(source, filename, initialWindow = {}) {
-  const context = vm.createContext({ window: initialWindow, console });
-  new vm.Script(source, { filename }).runInContext(context);
-  return context.window;
-}
-
 function runFiles(files, initialWindow = {}) {
   const context = vm.createContext({ window: initialWindow, console });
   files.forEach((file) => {
@@ -20,17 +14,8 @@ function runFiles(files, initialWindow = {}) {
   return context.window;
 }
 
-const bootstrap = readFileSync(join(jsRoot, 'books-data.js'), 'utf8');
-const pinnedUrl = bootstrap.match(/var base = '([^']+)'/)?.[1];
-if (!pinnedUrl) throw new Error('Could not find the pinned base-book catalog URL');
-
-const response = await fetch(pinnedUrl);
-if (!response.ok) throw new Error(`Could not download pinned book catalog (${response.status})`);
-const baseBookWindow = runSource(await response.text(), pinnedUrl);
-const bookWindow = runFiles(['books-extra.js'], {
-  ALL_BOOKS: Array.from(baseBookWindow.ALL_BOOKS || []),
-  BOOKS_CATEGORIES: Array.from(baseBookWindow.BOOKS_CATEGORIES || []),
-});
+// Match the same-origin loader: the snapshot first, then corrections and additions.
+const bookWindow = runFiles(['books-base.js', 'books-extra.js']);
 
 const fatwaFiles = readdirSync(jsRoot)
   .filter((file) => file === 'fatawa-data.js' || /^fatawa-(?:expand-old|extra)\d*\.js$/.test(file))

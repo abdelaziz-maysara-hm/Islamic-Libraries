@@ -1,4 +1,4 @@
-/* Bootstrap: load verified base book list then extras.
+/* Bootstrap: load the same-origin base book snapshot, then apply local additions and corrections.
    Sets window.BOOKS_READY and dispatches a "books:ready" event on document
    once the full catalog (base + extras) is available, so pages that render
    from window.ALL_BOOKS (e.g. book.html) don't render before the data exists. */
@@ -14,16 +14,18 @@
       document.dispatchEvent(ev);
     }
   }
-  var base = 'https://cdn.jsdelivr.net/gh/abdelaziz-maysara-hm/Islamic-Libraries@1536150ec2b14c2b6d3184b8362ffc1a55803781/assets/js/books-data.js';
+  var root = window.SITE_ROOT || '';
   var s = document.createElement('script');
-  s.src = base;
+  s.src = root + 'assets/js/books-base.js';
   s.onload = function () {
     var e = document.createElement('script');
-    e.src = (window.SITE_ROOT || '') + 'assets/js/books-extra.js';
+    e.src = root + 'assets/js/books-extra.js';
     e.onload = function () { done(true); };
     e.onerror = function () {
       console.error('Failed to load books-extra');
-      done(Array.isArray(window.ALL_BOOKS) && window.ALL_BOOKS.length > 0);
+      // Never expose the base snapshot without the source corrections.
+      window.ALL_BOOKS = [];
+      done(false);
     };
     document.body.appendChild(e);
   };
