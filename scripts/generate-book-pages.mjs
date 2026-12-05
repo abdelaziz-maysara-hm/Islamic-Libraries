@@ -43,11 +43,11 @@ function renderPage(book) {
   const category = book.category;
   const id = book.id;
   const pageTitle = author
-    ? `${title} — ${author} | المكتبة الجامعة`
-    : `${title} — المكتبة الجامعة`;
+    ? `${title} — ${author} | المكتبات الإسلامية`
+    : `${title} — المكتبات الإسلامية`;
   const description = author
-    ? `${title} لـ ${author} — كتاب في ${category} من فهرس المكتبة الجامعة، مع بيانات المصدر ورابط القراءة عند توفره.`
-    : `${title} — كتاب في ${category} من فهرس المكتبة الجامعة، مع بيانات المصدر ورابط القراءة عند توفره.`;
+    ? `${title} لـ ${author} — كتاب في ${category} من فهرس المكتبات الإسلامية، مع بيانات المصدر ورابط القراءة عند توفره.`
+    : `${title} — كتاب في ${category} من فهرس المكتبات الإسلامية، مع بيانات المصدر ورابط القراءة عند توفره.`;
   const canonical = `https://islamiclibraries.com/kitab/${encodeURIComponent(id)}.html`;
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -147,7 +147,7 @@ ${JSON.stringify(breadcrumbs, null, 2)}
 <body>
 <header>
   <div class="wrap nav">
-    <a href="../index.html" class="logo">المكتبة الجامعة</a>
+    <a href="../index.html" class="logo">المكتبات الإسلامية</a>
     <nav class="nav-links">
       <a href="../index.html">الرئيسية</a>
       <a href="../quran.html">القرآن الكريم</a>
@@ -187,14 +187,14 @@ ${JSON.stringify(breadcrumbs, null, 2)}
       <span class="eyebrow">${safeCategory}</span>
       <h1>${safeTitle}</h1>
       ${authorLine}
-      <p>صفحة فهرسة هذا الكتاب في المكتبة الجامعة: بيانات العنوان والمؤلف والتصنيف، ورابط القراءة في المصدر عند توفره.</p>
+      <p>صفحة فهرسة هذا الكتاب في المكتبات الإسلامية: بيانات العنوان والمؤلف والتصنيف، ورابط القراءة في المصدر عند توفره.</p>
     </div>
   </section>
 </main>
 <footer>
   <div class="wrap">
     <div class="footer-grid">
-      <a href="../index.html" class="logo">المكتبة الجامعة</a>
+      <a href="../index.html" class="logo">المكتبات الإسلامية</a>
       <div class="footer-links">
         <a href="../books.html">الكتب</a>
         <a href="../books-all.html">كل الكتب</a>
@@ -206,7 +206,7 @@ ${JSON.stringify(breadcrumbs, null, 2)}
         <a href="../contact.html">تواصل معنا</a>
       </div>
     </div>
-    <div class="footer-bottom">© 2026 المكتبة الجامعة — لخدمة طلاب العلم — محتوى حر، وقد يحتوي الموقع على إعلانات لدعم استمراره</div>
+    <div class="footer-bottom">© 2026 المكتبات الإسلامية — لخدمة طلاب العلم — محتوى حر، وقد يحتوي الموقع على إعلانات لدعم استمراره</div>
   </div>
 </footer>
 <script>window.SITE_ROOT = "../";</script>
