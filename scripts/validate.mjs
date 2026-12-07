@@ -242,6 +242,7 @@ for (const sitemapUrl of sitemapUrls) {
 assert(brokenLinks.length === 0, `Broken internal links:\n${brokenLinks.join('\n')}`);
 
 execFileSync(process.execPath, [join(root, 'scripts', 'test-book-page.mjs')], { stdio: 'inherit' });
+execFileSync(process.execPath, [join(root, 'scripts', 'test-search.mjs')], { stdio: 'inherit' });
 execFileSync(process.execPath, [join(root, 'scripts', 'generate-book-pages.mjs'), '--check'], { stdio: 'inherit' });
 execFileSync(process.execPath, [join(root, 'scripts', 'generate-sitemap.mjs'), '--check'], { stdio: 'inherit' });
 
