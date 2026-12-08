@@ -14,7 +14,6 @@ const EDITION_TAFSIR = "ar.muyassar";
    (Cloudflare Pages) عن api.alquran.cloud (Islamic Network)، فمش متأثر
    بنفس حظر الـ IPs. بيتفعّل تلقائيًا لو المصدر الأساسي فشل. */
 const FALLBACK_API = "https://quranapi.pages.dev/api";
-let usingFallback = false;
 
 /* التلاوة الصوتية: بتستخدم بيانات القراء (assets/js/reciters-data.js)
    المصدر: mp3quran.net — مستقل تمامًا عن api.alquran.cloud، فمش متأثر
@@ -23,6 +22,8 @@ const RECITER_PREF_KEY = "quran_reciter_id";
 
 let SURAH_LIST_CACHE = null;
 let currentSurahNum  = 0;   // track which surah is open
+let currentAyah = null;
+let surahRequestVersion = 0;
 let currentAudio     = null;
 let audioPlaying     = false;
 
@@ -104,10 +105,8 @@ async function loadSurahList() {
     const res = await fetchWithRetry(`${QURAN_API}/surah`);
     const data = await res.json();
     SURAH_LIST_CACHE = data.data;
-    usingFallback = false;
   } catch (err) {
     SURAH_LIST_CACHE = await loadSurahListFallback(); // يرمي خطأ لو فشل هو كمان
-    usingFallback = true;
   }
   setStatus("");
   return SURAH_LIST_CACHE;
@@ -289,20 +288,97 @@ function stripBasmala(text, surahNumber) {
   return words.slice(4).join(" ");
 }
 
+/* ---------- روابط القراءة المباشرة ---------- */
+function boundedInteger(value, max) {
+  const raw = String(value ?? "");
+  return /^[1-9][0-9]{0,2}$/.test(raw) && Number(raw) <= max ? Number(raw) : null;
+}
+
+function readQuranAddress() {
+  const query = new URLSearchParams(location.search);
+  return { surah: boundedInteger(query.get("surah"), 114), ayah: boundedInteger(query.get("ayah"), 286) };
+}
+
+function setQuranAddress(surah, ayah) {
+  const url = new URL(location.href);
+  for (const [key, value] of [["surah", surah], ["ayah", ayah]]) {
+    if (value) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+  }
+  if (url.href !== location.href) history.pushState(null, "", url);
+}
+
+function markAyah(number, move = false) {
+  const active = q("#surahReader .ayah-block[aria-current]");
+  if (active) active.removeAttribute("aria-current");
+  const target = number ? document.getElementById("q-ayah-" + number) : null;
+  const notice = q("#ayahLinkNotice");
+  if (notice) notice.textContent = number && !target
+    ? "رقم الآية غير موجود في هذه السورة؛ تُعرض السورة من بدايتها." : "";
+  if (target) target.setAttribute("aria-current", "location");
+  if (move) {
+    const destination = target || q("#surahReader h2");
+    if (destination && destination.getClientRects().length) {
+      destination.focus({ preventScroll: true });
+      destination.scrollIntoView({ block: "start" });
+    }
+  }
+}
+
+async function copyQuranLink(button, surah, ayah) {
+  const status = button.nextElementSibling;
+  const url = new URL(location.pathname, location.origin);
+  url.searchParams.set("surah", surah);
+  if (ayah) url.searchParams.set("ayah", ayah);
+  currentAyah = ayah;
+  setQuranAddress(surah, ayah);
+  markAyah(ayah);
+  try {
+    await navigator.clipboard.writeText(url.href);
+    status.textContent = "تم نسخ الرابط.";
+  } catch {
+    status.textContent = "لم يُنسخ تلقائيًا. يمكنك نسخه من شريط العنوان.";
+  }
+}
+
+function showSurahList(updateAddress = true) {
+  ++surahRequestVersion;
+  stopAudio();
+  currentSurahNum = 0;
+  currentAyah = null;
+  const reader = q("#surahReader");
+  reader.style.display = "none";
+  reader.replaceChildren();
+  q("#surahBrowser").style.display = "block";
+  if (updateAddress) {
+    setQuranAddress(null, null);
+    const first = q("#surahGrid .surah-card");
+    if (first) first.focus({ preventScroll: true });
+    q("#surahBrowser").scrollIntoView({ block: "start" });
+  }
+}
+
 /* ---------- فتح سورة ---------- */
-async function openSurah(number) {
+async function openSurah(number, ayah = null, updateAddress = true) {
   const reader  = q("#surahReader");
   const browser = q("#surahBrowser");
   if (!reader || !browser) return;
 
+  if (updateAddress) setQuranAddress(number, ayah);
+  if (currentSurahNum === number && q("#ayahLinkNotice", reader)) {
+    currentAyah = ayah;
+    markAyah(ayah, true);
+    return;
+  }
+  const version = ++surahRequestVersion;
   stopAudio();
   currentSurahNum = number;
-  const list = SURAH_LIST_CACHE || [];
+  currentAyah = ayah;
 
   browser.style.display = "none";
   reader.style.display  = "block";
   reader.innerHTML = `<p class="qa-loading">جارِ تحميل السورة ${number}...</p>`;
-  window.scrollTo({ top: (reader.offsetTop || 0) - 90, behavior: "smooth" });
+  if (!ayah && reader.getClientRects().length) reader.scrollIntoView({ block: "start" });
 
   try {
     let meta, tafsirEd, hasTafsir;
@@ -311,31 +387,38 @@ async function openSurah(number) {
       const data = await res.json();
       [meta, tafsirEd] = data.data;
       hasTafsir = true;
-      usingFallback = false;
     } catch (primaryErr) {
+      if (version !== surahRequestVersion) return;
+      const list = SURAH_LIST_CACHE || [];
       const fb = await openSurahFallback(number); // يرمي خطأ لو فشل هو كمان → يوديك لل catch الخارجي
       meta = { name: fb.name, englishName: list[number - 1] ? list[number - 1].englishName : "",
                 revelationType: list[number - 1] ? list[number - 1].revelationType : "Meccan",
                 numberOfAyahs: fb.ayahs.length, ayahs: fb.ayahs.map(a => ({ ...a, number: null })) };
       tafsirEd = { ayahs: [] };
       hasTafsir = false;
-      usingFallback = true;
     }
 
+    if (version !== surahRequestVersion) return;
+    const list = SURAH_LIST_CACHE || [];
     const prevNum = number > 1   ? number - 1 : null;
     const nextNum = number < 114 ? number + 1 : null;
-    const prevName = prevNum && list[prevNum - 1] ? list[prevNum - 1].name : "";
-    const nextName = nextNum && list[nextNum - 1] ? list[nextNum - 1].name : "";
+    const prevName = prevNum && list[prevNum - 1] ? list[prevNum - 1].name : "سورة " + prevNum;
+    const nextName = nextNum && list[nextNum - 1] ? list[nextNum - 1].name : "سورة " + nextNum;
 
     let html = `
-      ${usingFallback ? fallbackNotice() : ""}
+      ${hasTafsir ? "" : fallbackNotice()}
       <div class="reader-head">
         <div style="display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
           <button class="btn-back" id="btnBackToList">→ رجوع لكل السور</button>
           ${nextNum ? `<button class="btn-nav" id="btnNext" data-to="${nextNum}">التالية: ${nextName} ←</button>` : ''}
           ${prevNum ? `<button class="btn-nav" id="btnPrev" data-to="${prevNum}">→ السابقة: ${prevName}</button>` : ''}
         </div>
-        <h2>سورة ${meta.name.replace('سُورَةُ ', '')}</h2>
+        <h2 tabindex="-1">سورة ${meta.name.replace('سُورَةُ ', '')}</h2>
+        <p id="ayahLinkNotice" role="status"></p>
+        <div class="quran-link-controls">
+          <button type="button" class="mini-btn" data-copy-quran-link="surah">نسخ رابط السورة</button>
+          <span class="quran-link-feedback" role="status"></span>
+        </div>
         <p class="reader-sub">${meta.englishName} · ${meta.revelationType === 'Meccan' ? 'مكية' : 'مدنية'} · ${meta.numberOfAyahs} آية</p>
         <div class="reciter-picker">
           <select id="reciterSelect" aria-label="اختر القارئ"></select>
@@ -354,32 +437,31 @@ async function openSurah(number) {
     }
 
     meta.ayahs.forEach((ayah, i) => {
+      const verseNumber = boundedInteger(ayah.numberInSurah, 286);
       const tafsirText = hasTafsir && tafsirEd.ayahs[i] ? tafsirEd.ayahs[i].text : "";
       html += `
-        <div class="ayah-block">
+        <div class="ayah-block"${verseNumber ? ` id="q-ayah-${verseNumber}" tabindex="-1" aria-label="الآية ${verseNumber}"` : ""}>
           <div class="ayah-text">
             ${ayah.text}
             <span class="ayah-badge">﴿${ayah.numberInSurah}﴾</span>
           </div>
-          ${hasTafsir ? `
           <div class="ayah-actions">
-            <button class="mini-btn" data-tafsir-toggle="${i}">📖 التفسير الميسّر</button>
+            ${hasTafsir ? `<button class="mini-btn" data-tafsir-toggle="${i}">📖 التفسير الميسّر</button>` : ""}
+            ${verseNumber ? `<button type="button" class="mini-btn" data-copy-quran-link="${verseNumber}" aria-label="نسخ رابط الآية ${verseNumber}">نسخ رابط الآية</button>
+            <span class="quran-link-feedback" role="status"></span>` : ""}
           </div>
-          <div class="ayah-tafsir" id="tafsir-${i}" style="display:none;">${tafsirText}</div>
-          ` : ""}
+          ${hasTafsir ? `<div class="ayah-tafsir" id="tafsir-${i}" style="display:none;">${tafsirText}</div>` : ""}
         </div>
       `;
     });
     html += `</div>`;
     reader.innerHTML = html;
 
-    // Back button
-    q("#btnBackToList").addEventListener("click", () => {
-      stopAudio();
-      reader.style.display  = "none";
-      browser.style.display = "block";
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    q("#btnBackToList").addEventListener("click", () => showSurahList());
+    reader.querySelectorAll("[data-copy-quran-link]").forEach(button => {
+      button.addEventListener("click", () => copyQuranLink(button, number, boundedInteger(button.dataset.copyQuranLink, 286)));
     });
+    markAyah(ayah, Boolean(ayah) || updateAddress);
 
     // Prev / Next
     [q("#btnPrev"), q("#btnNext")].forEach(btn => {
@@ -400,13 +482,11 @@ async function openSurah(number) {
     });
 
   } catch (err) {
+    if (version !== surahRequestVersion) return;
     reader.innerHTML = `
       ${apiFailureHTML(`(السورة ${number})`)}
       <button class="btn-back" id="btnBackErr">→ رجوع</button>`;
-    q("#btnBackErr") && q("#btnBackErr").addEventListener("click", () => {
-      reader.style.display  = "none";
-      browser.style.display = "block";
-    });
+    q("#btnBackErr").addEventListener("click", () => showSurahList());
   }
 }
 
@@ -464,7 +544,7 @@ async function searchQuran(keyword) {
       const verse = document.createElement('p');
       verse.textContent = String(match.text || '');
       button.append(label, verse);
-      button.addEventListener('click', () => openSurah(surah));
+      button.addEventListener('click', () => openSurah(surah, boundedInteger(match.numberInSurah, 286)));
       resultsBox.appendChild(button);
     });
   } catch (error) {
@@ -475,6 +555,18 @@ async function searchQuran(keyword) {
 /* ---------- بدء التشغيل ---------- */
 document.addEventListener("DOMContentLoaded", async () => {
   if (!q("#surahGrid")) return;
+
+  function restoreAddress() {
+    const { surah, ayah } = readQuranAddress();
+    if (!surah) {
+      if (currentSurahNum) showSurahList(false);
+    } else if (surah !== currentSurahNum || ayah !== currentAyah) {
+      openSurah(surah, ayah, false);
+    }
+  }
+
+  window.addEventListener("popstate", restoreAddress);
+  restoreAddress();
   try {
     const list = await loadSurahList();
     renderSurahGrid(list);
