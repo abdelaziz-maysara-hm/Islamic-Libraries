@@ -47,6 +47,7 @@
 .books-meta{font-size:13px;color:var(--muted);margin-bottom:14px;}
 .books-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;}
 .book-card-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 14px;display:flex;flex-direction:column;gap:6px;transition:transform .18s,box-shadow .18s;text-decoration:none;color:inherit;}
+.book-card-item{scroll-margin-top:7rem;}
 .book-card-item:hover{transform:translateY(-3px);box-shadow:var(--shadow);}
 .book-cat-badge{font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:20px;background:var(--teal-soft);color:var(--teal-deep);align-self:flex-start;}
 .book-title{font-size:14.5px;font-weight:800;color:var(--teal-deep);font-family:'Cairo',sans-serif;line-height:1.4;}
@@ -276,6 +277,8 @@
   function renderChips() {
     var box = document.getElementById('catChips');
     if (!box) return;
+    var focusedCategory = box.contains(document.activeElement)
+      ? document.activeElement.getAttribute('data-cat') : null;
     var cats = window.BOOKS_CATEGORIES || [];
     var allActive = state.category === 'all';
     var html = '<button type="button" class="cat-chip' + (allActive ? ' active' : '') + '" aria-pressed="' + allActive + '" data-cat="all">الكل (' + getBooks().length + ')</button>';
@@ -287,6 +290,9 @@
     });
     box.innerHTML = html;
     box.querySelectorAll('.cat-chip').forEach(function (btn) {
+      if (focusedCategory !== null && btn.getAttribute('data-cat') === focusedCategory) {
+        btn.focus({ preventScroll: true });
+      }
       btn.addEventListener('click', function () {
         state.category = btn.getAttribute('data-cat') || 'all';
         state.page = 1;
@@ -313,7 +319,7 @@
     start = Math.max(1, end - 4);
 
     if (start > 1) {
-      html += '<button type="button" class="page-btn" data-page="1">1</button>';
+      html += '<button type="button" class="page-btn" data-page="1" aria-label="الصفحة 1">1</button>';
       if (start > 2) html += '<span class="page-info">…</span>';
     }
     for (var i = start; i <= end; i++) {
@@ -321,7 +327,7 @@
     }
     if (end < totalPages) {
       if (end < totalPages - 1) html += '<span class="page-info">…</span>';
-      html += '<button type="button" class="page-btn" data-page="' + totalPages + '">' + totalPages + '</button>';
+      html += '<button type="button" class="page-btn" data-page="' + totalPages + '" aria-label="الصفحة ' + totalPages + '">' + totalPages + '</button>';
     }
 
     html += '<button type="button" class="page-btn" data-page="next" ' + (state.page >= totalPages ? 'disabled' : '') + '>التالي</button>';
@@ -331,13 +337,16 @@
     box.querySelectorAll('.page-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var val = btn.getAttribute('data-page');
-        if (val === 'prev') state.page = Math.max(1, state.page - 1);
-        else if (val === 'next') state.page = Math.min(totalPages, state.page + 1);
-        else state.page = parseInt(val, 10) || 1;
+        var targetPage = val === 'prev' ? Math.max(1, state.page - 1) :
+          val === 'next' ? Math.min(totalPages, state.page + 1) : parseInt(val, 10) || 1;
+        if (targetPage === state.page) return;
+        state.page = targetPage;
         render();
-        try {
-          document.getElementById('booksMeta').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } catch (e) {}
+        var firstBook = document.querySelector('#booksGrid .book-card-item');
+        if (firstBook) {
+          firstBook.focus({ preventScroll: true });
+          firstBook.scrollIntoView({ block: 'start' });
+        }
       });
     });
   }
