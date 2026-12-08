@@ -54,6 +54,7 @@
   .surah-names small{font-size:11.5px; color:var(--muted);}
 
   #surahReader{display:none;}
+  #surahReader, #surahBrowser, .reader-head h2, .ayah-block{scroll-margin-top:7rem;}
   .reader-head{text-align:center; margin-bottom:34px;}
   .btn-back{background:none; border:1px solid var(--line); color:var(--teal-deep); font-weight:700; font-size:13px; padding:8px 16px; border-radius:20px; cursor:pointer; margin-bottom:16px;}
   .btn-back:hover{background:var(--teal-soft);}
@@ -63,7 +64,10 @@
   .ayah-block{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px 24px; margin-bottom:14px;}
   .ayah-text{font-family:'Amiri', serif; font-size:23px; line-height:2.3; color:var(--text);}
   .ayah-badge{color:var(--gold-text); font-size:16px; font-weight:700; font-family:'Tajawal';}
-  .ayah-actions{display:flex; gap:10px; margin-top:14px;}
+  .ayah-actions, .quran-link-controls{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:14px;}
+  .quran-link-controls{justify-content:center;}
+  .quran-link-feedback, #ayahLinkNotice{font-size:13px; color:var(--muted);}
+  .ayah-block[aria-current="location"]{outline:2px solid var(--teal-deep); outline-offset:2px;}
   .mini-btn{
     background:var(--teal-soft); color:var(--teal-deep); border:none; font-size:12.5px; font-weight:800;
     padding:7px 14px; border-radius:20px; cursor:pointer;
@@ -396,7 +400,7 @@
 <script src="assets/js/topics.js"></script>
 <script src="assets/js/main.js"></script>
 <script src="assets/js/reciters-data.js"></script>
-<script src="assets/js/quran.js?v=20261119"></script>
+<script src="assets/js/quran.js?v=20261208"></script>
 <script>
 /* ================================================================
    تبديل التبويبات: قراءة السور / تصفح القراء
