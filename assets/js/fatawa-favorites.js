@@ -54,9 +54,9 @@
     var container = document.getElementById('fatwaContainer');
     if (!container) return;
 
-    var byQ = {};
-    (window.FATAWA_DATA || []).forEach(function (f) {
-      byQ[f.q] = f;
+    var byId = Object.create(null);
+    window.FATAWA_DATA.forEach(function (f) {
+      byId[String(f.id)] = f;
     });
 
     container.querySelectorAll('.faq-item').forEach(function (item) {
@@ -64,7 +64,7 @@
       var qEl = item.querySelector('.faq-q span');
       if (!qEl) return;
       var qText = qEl.textContent.trim();
-      var meta = byQ[qText] || byQ[item.dataset.q] || null;
+      var meta = byId[item.dataset.fatwaId] || null;
       var fid = meta ? meta.id : ('q-' + qText.slice(0, 40));
       var title = meta ? meta.q : qText;
       var category = meta ? meta.category : (item.dataset.cat || '');
@@ -159,11 +159,9 @@
 
   ready(function () {
     injectNavLink();
-    // انتظر قليلاً حتى ينتهي رندر الصفحة الأصلي
-    setTimeout(function () {
-      enhanceDynamicFatwas();
-      enhanceStaticFatwas();
-      trackRecentOnOpen();
-    }, 50);
+    document.addEventListener('fatawa:render', enhanceDynamicFatwas);
+    enhanceDynamicFatwas();
+    enhanceStaticFatwas();
+    trackRecentOnOpen();
   });
 })();

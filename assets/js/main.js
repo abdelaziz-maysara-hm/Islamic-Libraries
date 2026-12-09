@@ -436,11 +436,16 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(function () { return load(root + 'assets/js/fatawa-extra6.js'); })
         .then(function () { return load(root + 'assets/js/fatawa-extra7.js'); })
         .then(function () { return load(root + 'assets/js/fatawa-extra8.js'); })
-        .then(function () { updateFatwaCount(); })
+        .then(function () {
+          updateFatwaCount();
+          if (window.ILFatawaPage) window.ILFatawaPage.refresh(true);
+        }, function () {
+          updateFatwaCount();
+          if (window.ILFatawaPage) window.ILFatawaPage.refresh(false);
+        })
         .then(function () { return load(root + 'assets/js/favorites.js'); })
         .then(function () { return load(root + 'assets/js/fatawa-favorites.js'); })
-        .then(function () { if (window.ILFatawaPage) window.ILFatawaPage.refresh(); })
-        .catch(function () { updateFatwaCount(); if (window.ILFatawaPage) window.ILFatawaPage.refresh(); });
+        .catch(function () {});
     }
     if (path.indexOf('books-all') !== -1 || path.indexOf('book.html') !== -1 || path.indexOf('/kitab/') !== -1 || path.indexOf('books') !== -1) {
       load(root + 'assets/js/books-enhance.js').catch(function () {});
