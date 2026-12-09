@@ -101,9 +101,71 @@
   </div>
 </section>
 
-<section style="padding-top:0;">
+<section aria-labelledby="catalogCategoriesHeading" style="padding-top:0;">
   <div class="wrap">
-    <div class="grid grid-3">
+    <h2 id="catalogCategoriesHeading">كل تصنيفات الفهرس</h2>
+    <p>اختر تصنيفًا لفتح نتائجه في فهرس الكتب.</p>
+    <div class="grid grid-3" style="margin-top:16px;">
+      <a href="books-all.html?category=hadith" class="cat-card" data-catalog-category="hadith">
+        <div class="cat-icon" aria-hidden="true">📜</div>
+        <h3>الحديث وعلومه</h3>
+        <span class="count">تصفح الفهرس</span>
+      </a>
+      <a href="books-all.html?category=fiqh" class="cat-card" data-catalog-category="fiqh">
+        <div class="cat-icon" aria-hidden="true">⚖️</div>
+        <h3>الفقه والأحكام</h3>
+        <span class="count">تصفح الفهرس</span>
+      </a>
+      <a href="books-all.html?category=tafsir" class="cat-card" data-catalog-category="tafsir">
+        <div class="cat-icon" aria-hidden="true">📖</div>
+        <h3>التفسير وعلوم القرآن</h3>
+        <span class="count">تصفح الفهرس</span>
+      </a>
+      <a href="books-all.html?category=seerah" class="cat-card" data-catalog-category="seerah">
+        <div class="cat-icon" aria-hidden="true">🕌</div>
+        <h3>السيرة والتاريخ</h3>
+        <span class="count">تصفح الفهرس</span>
+      </a>
+      <a href="books-all.html?category=aqeedah" class="cat-card" data-catalog-category="aqeedah">
+        <div class="cat-icon" aria-hidden="true">🌙</div>
+        <h3>العقيدة والتوحيد</h3>
+        <span class="count">تصفح الفهرس</span>
+      </a>
+      <a href="books-all.html?category=adhkar" class="cat-card" data-catalog-category="adhkar">
+        <div class="cat-icon" aria-hidden="true">🤲</div>
+        <h3>الأذكار والرقائق</h3>
+        <span class="count">تصفح الفهرس</span>
+      </a>
+      <a href="books-all.html?category=usul" class="cat-card" data-catalog-category="usul">
+        <div class="cat-icon" aria-hidden="true">📐</div>
+        <h3>أصول الفقه</h3>
+        <span class="count">تصفح الفهرس</span>
+      </a>
+      <a href="books-all.html?category=lugha" class="cat-card" data-catalog-category="lugha">
+        <div class="cat-icon" aria-hidden="true">📝</div>
+        <h3>اللغة العربية</h3>
+        <span class="count">تصفح الفهرس</span>
+      </a>
+      <a href="books-all.html?category=tasawwuf" class="cat-card" data-catalog-category="tasawwuf">
+        <div class="cat-icon" aria-hidden="true">✨</div>
+        <h3>الزهد والتصوف</h3>
+        <span class="count">تصفح الفهرس</span>
+      </a>
+      <a href="books-all.html?category=siasa" class="cat-card" data-catalog-category="siasa">
+        <div class="cat-icon" aria-hidden="true">🏛️</div>
+        <h3>السياسة الشرعية</h3>
+        <span class="count">تصفح الفهرس</span>
+      </a>
+    </div>
+    <noscript><p>تحتاج نتائج الفهرس إلى JavaScript. يمكنك فتح الصفحات المختارة أدناه بدونه.</p></noscript>
+  </div>
+</section>
+
+<section aria-labelledby="curatedBooksHeading">
+  <div class="wrap">
+    <h2 id="curatedBooksHeading">صفحات الكتب المختارة</h2>
+    <p>مجموعات مختارة للقراءة وتصفّح المراجع.</p>
+    <div class="grid grid-3" style="margin-top:16px;">
       <a href="books-fiqh.html" class="cat-card">
         <div class="cat-icon">⚖️</div>
         <h3>الفقه</h3>
@@ -172,6 +234,29 @@
 <script src="assets/js/search-data.js"></script>
 <script src="assets/js/topics.js"></script>
 <script src="assets/js/main.js"></script>
+<script>
+(function () {
+  var cards = document.querySelectorAll('[data-catalog-category]');
+
+  function updateCounts() {
+    if (!window.BOOKS_LOAD_OK || !Array.isArray(window.ALL_BOOKS)) return;
+
+    var counts = Object.create(null);
+    window.ALL_BOOKS.forEach(function (book) {
+      counts[book.category] = (counts[book.category] || 0) + 1;
+    });
+    var format = new Intl.NumberFormat(document.documentElement.lang || 'ar');
+    cards.forEach(function (card) {
+      var count = counts[card.dataset.catalogCategory] || 0;
+      card.querySelector('.count').textContent = 'تصفح الفهرس (' + format.format(count) + ')';
+    });
+  }
+
+  if (window.BOOKS_READY) updateCounts();
+  else document.addEventListener('books:ready', updateCounts, { once: true });
+})();
+</script>
+<script defer src="assets/js/books-data.js"></script>
 <script data-goatcounter="https://princezizo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
