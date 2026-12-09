@@ -87,3 +87,20 @@ test('topic cards, tools, videos and articles remain searchable; punctuation clo
   assert.equal(home.type('!!!').length, 0);
   assert.equal(home.closeState(), 'false');
 });
+
+test('app search lands on unique cards; category queries keep a section destination', () => {
+  const home = open();
+  for (const [query, fragment] of [['صلاة لانشر', 'salah-launcher'], ['Salah Launcher', 'salah-launcher'], ['Nafs', 'nafs-app'], ['Athan Pro', 'athan-pro'], ['Quran Majeed', 'quran-majeed']]) {
+    assert.equal(home.type(query)[0]?.url, 'apps.html#' + fragment, query);
+  }
+  assert.ok(home.type('مواقيت الصلاة').some((x) => x.url === 'apps.html#sec-prayer-apps'));
+  const appResults = home.curated.filter((x) => x.url.startsWith('apps.html#'));
+  assert.equal(appResults.length, 26);
+  assert.equal(new Set(appResults.map((x) => x.url)).size, appResults.length);
+  const apps = readFileSync(new URL('../apps.html', import.meta.url), 'utf8');
+  const ids = [...apps.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+  for (const entry of appResults) {
+    const fragment = entry.url.split('#')[1];
+    assert.equal(ids.filter((id) => id === fragment).length, 1, entry.url);
+  }
+});
