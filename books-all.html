@@ -354,18 +354,11 @@
   var catalogSlow = false;
 
   function render() {
-    var knownCategories = (window.BOOKS_CATEGORIES || []).map(function (category) { return category.id; });
-    if (state.category !== 'all' && knownCategories.indexOf(state.category) === -1) state.category = 'all';
-    var books = filteredBooks();
-    var total = books.length;
-    var totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
-    if (state.page > totalPages) state.page = totalPages;
-
     var meta = document.getElementById('booksMeta');
     var grid = document.getElementById('booksGrid');
     if (!grid) return;
 
-    if (!window.BOOKS_READY || !getBooks().length) {
+    if (!window.BOOKS_READY || !window.BOOKS_LOAD_OK || !getBooks().length) {
       var unavailable = window.BOOKS_READY === true;
       var waiting = !unavailable && !catalogSlow;
       if (meta) {
@@ -382,6 +375,14 @@
       renderPagination(1);
       return;
     }
+
+    // Do not discard category or page parameters before corrected data is ready.
+    var knownCategories = (window.BOOKS_CATEGORIES || []).map(function (category) { return category.id; });
+    if (state.category !== 'all' && knownCategories.indexOf(state.category) === -1) state.category = 'all';
+    var books = filteredBooks();
+    var total = books.length;
+    var totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+    if (state.page > totalPages) state.page = totalPages;
 
     if (meta) {
       var catText = state.category === 'all' ? 'كل الأقسام' : catLabel(state.category);
