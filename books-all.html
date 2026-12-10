@@ -71,6 +71,7 @@
 .book-directory li span{font-size:13px;color:var(--muted);}
 @media (scripting:none){.books-toolbar,#booksMeta,#booksGrid,#catChips{display:none;}}
 </style>
+<noscript><style>.books-toolbar, #booksMeta, #booksGrid { display: none; }</style></noscript>
 </head>
 <body>
 
@@ -156,6 +157,7 @@
       <div class="books-meta" id="booksMeta" role="status" aria-live="polite">جاري التحميل...</div>
       <div class="books-grid" id="booksGrid" aria-busy="true"></div>
       <nav class="pagination" id="pagination" aria-label="صفحات نتائج الكتب" hidden></nav>
+      <noscript><p>البحث والتصفية يحتاجان إلى JavaScript. افتح قائمة الكتب بالأسفل لتصفّحها حسب التصنيف.</p></noscript>
       <details class="book-directory" id="book-directory">
         <summary>تصفّح روابط جميع الكتب حسب التصنيف</summary>
         <p>هذه القائمة تفتح مباشرة، حتى لو لم يعمل البحث. اختر عنوان الكتاب لعرض بطاقته.</p>
