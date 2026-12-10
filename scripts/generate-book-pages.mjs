@@ -4,6 +4,9 @@ import { join, resolve } from 'node:path';
 const root = resolve(import.meta.dirname, '..');
 const outputDir = join(root, 'kitab');
 const catalogPath = join(root, 'assets', 'js', 'search-catalog.js');
+const directoryPath = join(root, 'books-all.html');
+const directoryStart = '          <!-- BEGIN GENERATED BOOK DIRECTORY -->';
+const directoryEnd = '          <!-- END GENERATED BOOK DIRECTORY -->';
 
 function escapeHtml(value) {
   return String(value)
@@ -253,6 +256,33 @@ for (const entry of catalog) {
 
 if (!books.length) throw new Error('No book entries found in the search catalog');
 
+function renderDirectory(books) {
+  const byCategory = new Map();
+  for (const book of books) {
+    if (!byCategory.has(book.category)) byCategory.set(book.category, []);
+    byCategory.get(book.category).push(book);
+  }
+  return [...byCategory.entries()].map(([category, entries]) => [
+    '          <section>',
+    `            <h2>${escapeHtml(category)}</h2>`,
+    '            <ul>',
+    ...entries.map(book => `              <li><a href="kitab/${encodeURIComponent(book.id)}.html">${escapeHtml(book.title)}</a>${book.author ? ` <span>— ${escapeHtml(book.author)}</span>` : ''}</li>`),
+    '            </ul>',
+    '          </section>',
+  ].join('\n')).join('\n');
+}
+
+const directorySource = readFileSync(directoryPath, 'utf8');
+const directoryLines = directorySource.split('\n');
+const start = directoryLines.indexOf(directoryStart);
+const end = directoryLines.indexOf(directoryEnd);
+if (start < 0 || end <= start || start !== directoryLines.lastIndexOf(directoryStart) ||
+    end !== directoryLines.lastIndexOf(directoryEnd)) {
+  throw new Error('Expected exactly one pair of book directory markers');
+}
+directoryLines.splice(start + 1, end - start - 1, renderDirectory(books));
+const expectedDirectory = directoryLines.join('\n');
+
 const expected = new Map(books.map((book) => [`${book.id}.html`, renderPage(book)]));
 
 if (process.argv.includes('--check')) {
@@ -272,7 +302,11 @@ if (process.argv.includes('--check')) {
       process.exit(1);
     }
   }
-  console.log(`Book pages are current: ${expected.size} pages.`);
+  if (directorySource !== expectedDirectory) {
+    console.error('books-all.html directory is out of date. Run: npm run generate:book-pages');
+    process.exit(1);
+  }
+  console.log(`Book pages and directory are current: ${expected.size} pages.`);
 } else {
   if (existsSync(outputDir)) {
     for (const name of readdirSync(outputDir)) {
@@ -284,5 +318,6 @@ if (process.argv.includes('--check')) {
   for (const [name, source] of expected) {
     writeFileSync(join(outputDir, name), source, 'utf8');
   }
-  console.log(`Generated ${expected.size} book pages in kitab/.`);
+  if (directorySource !== expectedDirectory) writeFileSync(directoryPath, expectedDirectory, 'utf8');
+  console.log(`Generated ${expected.size} book pages in kitab/ and the static directory.`);
 }

@@ -26,6 +26,11 @@
 .fatwa-trust-note strong{color:var(--teal-deep);}
 .faq-q{scroll-margin-block-start:7rem;}
 .faq-q:focus-visible{outline:2px solid currentColor;outline-offset:-3px;}
+.fatwa-topics{margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);}
+.fatwa-topics h2{font-size:16px;}
+.fatwa-topics ul{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;margin:6px 0 0;padding:0;}
+.fatwa-topics a{display:inline-block;padding:6px 0;text-decoration:underline;}
+@media (scripting:none){.fatwa-toolbar,#fatwaCatFilter,#fatwaStaticSection{display:none;}}
 @media (max-width:900px){
   .nav-links, header .search-box, .header-inner > nav, .header-inner .nav, .nav-dropdown { display:none !important; }
   .menu-btn { display:block !important; }
@@ -121,6 +126,16 @@
       <span id="fatwaCount" role="status" aria-live="polite"></span>
     </div>
     <div class="fatwa-chips" id="fatwaCatFilter" role="group"></div>
+    <nav class="fatwa-topics" aria-labelledby="fatwa-topics-heading">
+      <h2 id="fatwa-topics-heading">تصفّح صفحات الفتاوى حسب الموضوع</h2>
+      <ul>
+        <li><a href="fatawa/ibadat.html">الصلاة والصيام والزكاة والحج</a></li>
+        <li><a href="fatawa/muamalat.html">البيع والشراء والمعاملات المالية</a></li>
+        <li><a href="fatawa/usra.html">الزواج والطلاق والحقوق الزوجية</a></li>
+        <li><a href="fatawa/adab.html">الآداب العامة</a></li>
+        <li><a href="fatawa/asriya.html">القضايا المعاصرة</a></li>
+      </ul>
+    </nav>
   </div>
 </section>
 
