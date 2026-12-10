@@ -152,7 +152,10 @@ document.addEventListener('DOMContentLoaded', function () {
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       document.querySelectorAll('.nav-drop.open').forEach(function (d) { d.classList.remove('open'); });
+      var restoreMenuFocus = mobileMenu && mobileMenu.classList.contains('open') &&
+        mobileMenu.contains(document.activeElement);
       closeMobileMenu();
+      if (restoreMenuFocus && menuBtn) menuBtn.focus();
     }
   });
 
