@@ -408,15 +408,50 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
   function updateFatwaCount() {
-    if (path.indexOf('fatawa') === -1) return;
+    if (!document.getElementById('fatwaContainer')) return;
     var n = Array.isArray(window.FATAWA_DATA) ? window.FATAWA_DATA.length : 0;
     if (!n) return;
     var h1 = document.querySelector('.hero h1');
     if (h1) h1.textContent = n + ' فتوى مصنفة ومنسوبة إلى مصادرها';
   }
+  function loadFatwaChunks() {
+    if (!document.getElementById('fatwaContainer')) return Promise.resolve({ groups: [], failed: false });
+    return fetch(root + 'assets/data/fatawa/manifest.json', { credentials: 'same-origin' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('manifest');
+        return res.json();
+      })
+      .then(function (manifest) {
+        var names = (manifest && manifest.chunks || []).filter(function (name) {
+          return /^chunk-\d{3}\.json$/.test(name);
+        });
+        return Promise.all(names.map(function (name) {
+          return fetch(root + 'assets/data/fatawa/' + name, { credentials: 'same-origin' }).then(function (res) {
+            if (!res.ok) throw new Error(name);
+            return res.json();
+          });
+        })).then(function (groups) {
+          return { groups: groups, failed: false };
+        });
+      })
+      .catch(function () { return { groups: [], failed: true }; });
+  }
+  function appendFatwaGroups(groups) {
+    groups.forEach(function (items) {
+      if (!Array.isArray(items)) return;
+      var normalized = items.map(function (item) {
+        if (!item || typeof item !== 'object') return item;
+        var copy = Object.assign({}, item);
+        if (copy.cat && !copy.category) copy.category = copy.cat;
+        if (copy.category && !copy.cat) copy.cat = copy.category;
+        return copy;
+      });
+      window.FATAWA_DATA = (window.FATAWA_DATA || []).concat(normalized);
+    });
+  }
   function run() {
-    if (path.indexOf('fatawa') !== -1) {
-      load(root + 'assets/js/fatawa-expand-old.js')
+    if (document.getElementById('fatwaContainer')) {
+      var legacyOk = load(root + 'assets/js/fatawa-expand-old.js')
         .then(function () { return load(root + 'assets/js/fatawa-expand-old2.js'); })
         .then(function () { return load(root + 'assets/js/fatawa-expand-old3.js'); })
         .then(function () { return load(root + 'assets/js/fatawa-expand-old4.js'); })
@@ -439,14 +474,12 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(function () { return load(root + 'assets/js/fatawa-extra6.js'); })
         .then(function () { return load(root + 'assets/js/fatawa-extra7.js'); })
         .then(function () { return load(root + 'assets/js/fatawa-extra8.js'); })
-        .then(function () {
-          updateFatwaCount();
-          if (window.ILFatawaPage) window.ILFatawaPage.refresh(true);
-        }, function () {
-          updateFatwaCount();
-          if (window.ILFatawaPage) window.ILFatawaPage.refresh(false);
-        })
-        .then(function () { return load(root + 'assets/js/favorites.js'); })
+        .then(function () { return true; }, function () { return false; });
+      Promise.all([legacyOk, loadFatwaChunks()]).then(function (result) {
+        appendFatwaGroups(result[1].groups);
+        updateFatwaCount();
+        if (window.ILFatawaPage) window.ILFatawaPage.refresh(result[0] && !result[1].failed);
+      }).then(function () { return load(root + 'assets/js/favorites.js'); })
         .then(function () { return load(root + 'assets/js/fatawa-favorites.js'); })
         .catch(function () {});
     }

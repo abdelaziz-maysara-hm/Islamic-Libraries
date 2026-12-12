@@ -1,10 +1,10 @@
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import vm from 'node:vm';
+import { loadFatwaCatalog } from './fatwa-catalog.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const jsRoot = join(root, 'assets', 'js');
-const naturalSort = new Intl.Collator('en', { numeric: true }).compare;
 
 function runFiles(files, initialWindow = {}) {
   const context = vm.createContext({ window: initialWindow, console });
@@ -17,13 +17,10 @@ function runFiles(files, initialWindow = {}) {
 // Match the same-origin loader: the snapshot first, then corrections and additions.
 const bookWindow = runFiles(['books-base.js', 'books-extra.js']);
 
-const fatwaFiles = readdirSync(jsRoot)
-  .filter((file) => file === 'fatawa-data.js' || /^fatawa-(?:expand-old|extra)\d*\.js$/.test(file))
-  .sort(naturalSort);
-const fatwaWindow = runFiles(fatwaFiles);
+const fatwaCatalog = loadFatwaCatalog(root);
 
 const bookCategories = new Map((bookWindow.BOOKS_CATEGORIES || []).map((category) => [category.id, category.label]));
-const fatwaCategories = new Map((fatwaWindow.FATAWA_CATEGORIES || []).map((category) => [category.id, category.label]));
+const fatwaCategories = new Map(fatwaCatalog.categoryList.map((category) => [category.id, category.label]));
 
 const bookEntries = (bookWindow.ALL_BOOKS || []).map((book) => ({
   type: `كتاب - ${bookCategories.get(book.category) || book.category}`,
@@ -34,10 +31,12 @@ const bookEntries = (bookWindow.ALL_BOOKS || []).map((book) => ({
   ...(book.uncertainAttribution ? { uncertainAttribution: true } : {}),
 }));
 
-const fatwaEntries = (fatwaWindow.FATAWA_DATA || []).map((fatwa) => ({
+const fatwaEntries = fatwaCatalog.fatwas.map((fatwa) => ({
   type: `فتوى - ${fatwaCategories.get(fatwa.category) || fatwa.category}`,
   title: fatwa.q,
-  tags: [fatwa.source, fatwaCategories.get(fatwa.category) || fatwa.category],
+  tags: [fatwa.source, fatwaCategories.get(fatwa.category) || fatwa.category].concat(
+    (Array.isArray(fatwa.tags) ? fatwa.tags : []).filter((tag) => !String(tag).startsWith('islamhouse:')).slice(0, 4),
+  ),
   url: `fatawa.html?fatwa=${encodeURIComponent(fatwa.id)}`,
 }));
 

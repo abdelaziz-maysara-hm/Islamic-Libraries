@@ -4,7 +4,16 @@
    ============================================================= */
 (function () {
   var PER_PAGE = 15;
-  var state = { category: 'all', query: '', page: 1, requestedFatwaId: null };
+  var SECTION_CATS = {
+    'sec-taharah': ['taharah'],
+    'sec-ibadat': ['salah', 'sawm', 'zakah', 'hajj', 'ibadat'],
+    'sec-muamalat': ['muamalat'],
+    'sec-usra': ['usra'],
+    'sec-adab': ['adab'],
+    'sec-asriya': ['asriya']
+  };
+  var state = { category: 'all', query: '', page: 1, requestedFatwaId: null, section: '' };
+  var searchCache = { key: '', rows: [] };
   var filterBuilt = false;
   var catalogStatus = 'loading';
 
@@ -15,7 +24,18 @@
       state.query = params.get('q') || '';
       state.page = Math.max(1, parseInt(params.get('page'), 10) || 1);
       state.requestedFatwaId = params.get('fatwa');
+      state.section = sectionFromHash();
     } catch (e) {}
+  }
+
+  function sectionFromHash() {
+    var id = (location.hash || '').replace(/^#/, '');
+    return Object.prototype.hasOwnProperty.call(SECTION_CATS, id) ? id : '';
+  }
+
+  function clearSectionHash() {
+    state.section = '';
+    if (sectionFromHash()) history.replaceState(null, '', location.pathname + location.search);
   }
 
   function syncUrl() {
@@ -77,15 +97,35 @@
     return c ? c.icon : '';
   }
 
+  function indexedRows() {
+    var data = getData();
+    var last = data.length ? data[data.length - 1].id : '';
+    var key = data.length + ':' + last;
+    if (searchCache.key === key) return searchCache.rows;
+    searchCache = {
+      key: key,
+      rows: data.map(function (f) {
+        return {
+          f: f,
+          blob: normalizeArabic([f.q, f.a, f.source, (f.tags || []).join(' ')].join('\n'))
+        };
+      })
+    };
+    return searchCache.rows;
+  }
+
   function filtered() {
     var q = normalizeArabic(state.query);
-    return getData().filter(function (f) {
+    var rows = q ? indexedRows() : getData().map(function (f) { return { f: f }; });
+    var cats = state.section ? SECTION_CATS[state.section] : null;
+    var ignoreSection = state.requestedFatwaId != null;
+    return rows.filter(function (row) {
+      var f = row.f;
+      if (!ignoreSection && cats && cats.indexOf(f.category) === -1) return false;
       if (state.category !== 'all' && f.category !== state.category) return false;
       if (!q) return true;
-      return normalizeArabic(f.q).indexOf(q) !== -1 ||
-        normalizeArabic(f.a).indexOf(q) !== -1 ||
-        normalizeArabic(f.source).indexOf(q) !== -1;
-    });
+      return row.blob.indexOf(q) !== -1;
+    }).map(function (row) { return row.f; });
   }
 
   function updateFilterButtons() {
@@ -113,6 +153,21 @@
     filterEl.querySelectorAll('button[data-cat]').forEach(function (btn) {
       var n = btn.dataset.cat === 'all' ? data.length : (counts[btn.dataset.cat] || 0);
       btn.textContent = (btn.dataset.label || '') + ' (' + n + ')';
+    });
+    updateSectionCounts();
+  }
+
+  function updateSectionCounts() {
+    var data = getData();
+    document.querySelectorAll('[data-sec-count]').forEach(function (el) {
+      var cats = SECTION_CATS[el.getAttribute('data-sec-count')] || [];
+      var n = 0;
+      data.forEach(function (f) { if (cats.indexOf(f.category) !== -1) n += 1; });
+      el.textContent = '(' + n + ')';
+    });
+    document.querySelectorAll('a[data-section]').forEach(function (el) {
+      if (el.getAttribute('data-section') === state.section) el.setAttribute('aria-current', 'true');
+      else el.removeAttribute('aria-current');
     });
   }
 
@@ -147,6 +202,7 @@
       var btn = e.target.closest('button[data-cat]');
       if (!btn) return;
       clearDeepLink();
+      clearSectionHash();
       state.category = btn.dataset.cat;
       state.page = 1;
       render();
@@ -200,16 +256,23 @@
     });
   }
 
-  function renderItem(f) {
-    var sourceLink = f.source
-      ? '<p class="source" style="font-size:12px;color:var(--muted);margin-top:8px;">المصدر: ' + escapeHtml(f.source) + '</p>'
+  function sourceHtml(f) {
+    var name = escapeHtml(f.source);
+    if (!name) return '';
+    var url = String(f.sourceUrl || '');
+    var link = /^https:\/\//i.test(url)
+      ? ' — <a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">فتح نص المصدر</a>'
       : '';
+    return '<p class="source" style="font-size:12px;color:var(--muted);margin-top:8px;">المصدر: ' + name + link + '</p>';
+  }
+
+  function renderItem(f) {
     return (
       '<div class="faq-item" id="fatwa-' + escapeHtml(f.id) + '" data-fatwa-id="' + escapeHtml(f.id) + '" data-cat="' + escapeHtml(f.category) + '">' +
       '<div class="faq-q" role="button" tabindex="0" aria-expanded="false"><span>' + escapeHtml(f.q) + '</span>' +
       '<small style="font-size:11px;color:var(--muted);font-weight:400;margin-right:6px;">' + catIcon(f.category) + '</small>' +
       '<span class="plus" aria-hidden="true">+</span></div>' +
-      '<div class="faq-a"><p>' + escapeHtml(f.a) + '</p>' + sourceLink + '</div></div>'
+      '<div class="faq-a"><p class="fatwa-answer">' + escapeHtml(f.a) + '</p>' + sourceHtml(f) + '</div></div>'
     );
   }
 
@@ -290,14 +353,16 @@
       if (focusedItem) focusedItem.querySelector('.faq-q').focus({ preventScroll: true });
     }
 
+    updateSectionCounts();
+    var narrowed = state.query || state.category !== 'all' || state.section;
     if (countEl) {
-      countEl.textContent = state.query || state.category !== 'all'
+      countEl.textContent = narrowed
         ? ('عرض ' + total + ' فتوى — صفحة ' + visiblePage + '/' + totalPages + partialNote)
         : (getData().length + ' فتوى في الفهرس — صفحة ' + visiblePage + '/' + totalPages + partialNote);
     }
 
     var h1 = document.querySelector('.hero h1');
-    if (h1 && !state.query && state.category === 'all') {
+    if (h1 && !narrowed) {
       h1.textContent = getData().length + ' فتوى مصنفة ومنسوبة إلى مصادرها';
     }
 
@@ -328,6 +393,7 @@
     reset.dataset.bound = '1';
     reset.addEventListener('click', function () {
       clearDeepLink();
+      clearSectionHash();
       state.category = 'all';
       state.query = '';
       state.page = 1;
@@ -337,6 +403,25 @@
         searchEl.focus();
       }
       render();
+    });
+  }
+
+  function bindSections() {
+    var nav = document.getElementById('fatwaSections');
+    if (!nav || nav.dataset.bound === '1') return;
+    nav.dataset.bound = '1';
+    nav.addEventListener('click', function (e) {
+      var link = e.target.closest('a[data-section]');
+      if (!link) return;
+      e.preventDefault();
+      clearDeepLink();
+      state.section = link.getAttribute('data-section');
+      state.category = 'all';
+      state.page = 1;
+      var searchEl = document.getElementById('fatwaSearch');
+      if (searchEl) searchEl.value = state.query;
+      if (location.hash !== '#' + state.section) location.hash = state.section;
+      else render();
     });
   }
 
@@ -381,7 +466,18 @@
     readUrlState();
     bindSearch();
     bindReset();
+    bindSections();
     bindAccordion();
+    window.addEventListener('hashchange', function () {
+      var next = sectionFromHash();
+      state.section = next;
+      if (next) {
+        clearDeepLink();
+        state.category = 'all';
+        state.page = 1;
+      }
+      render();
+    });
     window.addEventListener('popstate', function () {
       readUrlState();
       var searchEl = document.getElementById('fatwaSearch');

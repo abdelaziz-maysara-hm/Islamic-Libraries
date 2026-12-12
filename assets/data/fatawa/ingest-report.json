@@ -1,0 +1,55 @@
+{
+  "existing": 259,
+  "added": 482,
+  "total": 741,
+  "skipped": [],
+  "distribution": {
+    "ibadat": 25,
+    "aqeedah": 36,
+    "quran": 25,
+    "salah": 105,
+    "muamalat": 32,
+    "usra": 77,
+    "asriya": 13,
+    "sawm": 61,
+    "hajj": 18,
+    "zakah": 19,
+    "adab": 46,
+    "taharah": 25
+  },
+  "methods": {
+    "keyword": 283,
+    "islamhouse-category": 199
+  },
+  "bytes": 532088,
+  "chunks": [
+    {
+      "name": "chunk-001.json",
+      "bytes": 145714
+    },
+    {
+      "name": "chunk-002.json",
+      "bytes": 52652
+    },
+    {
+      "name": "chunk-003.json",
+      "bytes": 51114
+    },
+    {
+      "name": "chunk-004.json",
+      "bytes": 56270
+    },
+    {
+      "name": "chunk-005.json",
+      "bytes": 57058
+    },
+    {
+      "name": "chunk-006.json",
+      "bytes": 162804
+    },
+    {
+      "name": "chunk-007.json",
+      "bytes": 6476
+    }
+  ]
+}
