@@ -1,0 +1,208 @@
+{
+  "target": 5000,
+  "minDuration": 45,
+  "maxDuration": 12600,
+  "minArabicLetters": 12,
+  "chunkSize": 250,
+  "targets": {
+    "tafsir": 1100,
+    "fiqh": 1100,
+    "hadith": 700,
+    "seerah": 700,
+    "aqeedah": 500,
+    "tazkiyah": 400,
+    "tilawa": 500
+  },
+  "preselect": {
+    "tafsir": 1600,
+    "fiqh": 1600,
+    "hadith": 1000,
+    "seerah": 1000,
+    "aqeedah": 700,
+    "tazkiyah": 600,
+    "tilawa": 900
+  },
+  "mix": {
+    "tafsir": { "sharawi": 0.62, "uthaymeen": 0.2, "binbaz": 0.08, "bouti": 0.05, "islamweb": 0.05 },
+    "fiqh": { "binbaz": 0.4, "uthaymeen": 0.4, "islamweb": 0.15, "sharawi": 0.05 },
+    "hadith": { "uthaymeen": 0.4, "islamweb": 0.25, "bouti": 0.2, "binbaz": 0.15 },
+    "seerah": { "bouti": 0.45, "ragheb": 0.4, "islamweb": 0.1, "uthaymeen": 0.05 },
+    "aqeedah": { "uthaymeen": 0.45, "bouti": 0.25, "binbaz": 0.15, "islamweb": 0.15 },
+    "tazkiyah": { "bouti": 0.35, "binbaz": 0.25, "uthaymeen": 0.2, "ragheb": 0.1, "islamweb": 0.1 },
+    "tilawa": {
+      "minshawi": 0.1,
+      "husary": 0.1,
+      "abdulbasit": 0.1,
+      "maher": 0.1,
+      "dosari": 0.1,
+      "qatami": 0.1,
+      "ghamdi": 0.1,
+      "sudais": 0.1,
+      "idris": 0.1,
+      "sobhi": 0.1
+    }
+  },
+  "featured": [
+    "O84qzzW08dw",
+    "ZesfjMktlqg",
+    "U1hBTCgiR2M",
+    "sXoldpfcS-g",
+    "0Zcsx_gEnYw",
+    "RC0a2_0wgvw"
+  ],
+  "channels": [
+    {
+      "key": "uthaymeen",
+      "sheikh": "الشيخ محمد بن صالح العثيمين",
+      "authorHost": "@ibnothaimeentv",
+      "allowDefault": "fiqh",
+      "uploads": "https://www.youtube.com/playlist?list=UUtF3YygTiodnYSw8vD3UJtQ"
+    },
+    {
+      "key": "binbaz",
+      "sheikh": "الشيخ عبد العزيز بن باز",
+      "authorHost": "@Al.Shikh.IbnBaz",
+      "allowDefault": "fiqh",
+      "uploads": "https://www.youtube.com/playlist?list=UUiiJRwQ0MUaQo8ZZuf18pPw"
+    },
+    {
+      "key": "sharawi",
+      "sheikh": "الشيخ محمد متولي الشعراوي",
+      "authorHost": "@alsharawiofficial",
+      "allowDefault": "tafsir",
+      "uploads": "https://www.youtube.com/playlist?list=UUijSEIUA72pyzSNOf_lx5ng"
+    },
+    {
+      "key": "bouti",
+      "sheikh": "الشيخ محمد سعيد رمضان البوطي",
+      "authorHost": "@naseemalsham1",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UU3ZeMI_oHM5-xcmPL2D0Ggg"
+    },
+    {
+      "key": "islamweb",
+      "sheikh": "إسلام ويب",
+      "authorHost": "@islamweb",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UUeH0M5ZjsNE1BDBs-AeH4sA"
+    },
+    {
+      "key": "minshawi",
+      "sheikh": "الشيخ محمد صديق المنشاوي",
+      "authorHost": "@ElMenshawiOfficial",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UUSdyoKDGT4Y8p6PFeeoCNnw"
+    },
+    {
+      "key": "husary",
+      "sheikh": "الشيخ محمود خليل الحصري",
+      "authorHost": "@HosariOfficial",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UUfJ6dB1ZitXCWC8RmY9NJrQ"
+    },
+    {
+      "key": "abdulbasit",
+      "sheikh": "الشيخ عبد الباسط عبد الصمد",
+      "authorHost": "@AbdulbasitOfficial",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UUt2q-yViX-xRLjt3Si81EFQ"
+    },
+    {
+      "key": "maher",
+      "sheikh": "الشيخ ماهر المعيقلي",
+      "authorHost": "@MaherAlMuaiqly",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UUfimgqx1TcWuLkgcrm2Rkdw"
+    },
+    {
+      "key": "dosari",
+      "sheikh": "الشيخ ياسر الدوسري",
+      "authorHost": "@YasserAl-Dosari-h3h",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UUmaUH1Oq6NIyvylrqqf9WAg"
+    },
+    {
+      "key": "qatami",
+      "sheikh": "الشيخ ناصر القطامي",
+      "authorHost": "@Alqtami",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UU-AuvzIPDgBmvoDMlLhBuFQ"
+    },
+    {
+      "key": "ghamdi",
+      "sheikh": "الشيخ سعد الغامدي",
+      "authorHost": "@SheikhSaadAlGhamdi",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UUL8fnPgqDPPBbUphwdv99og"
+    },
+    {
+      "key": "sudais",
+      "sheikh": "الشيخ عبد الرحمن السديس",
+      "authorHost": "@sheikhsudaisofficial",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UUw9Ua8fLBPCetGwLmccbvtw"
+    },
+    {
+      "key": "idris",
+      "sheikh": "الشيخ إدريس أبكر",
+      "authorHost": "@idreesabkarCom",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UUcInArUOWd9AV2UUos9xvjg"
+    },
+    {
+      "key": "sobhi",
+      "sheikh": "القارئ إسلام صبحي",
+      "authorHost": "@islam_sobhi",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UUzU3jMTL1mFb3Ql9g-pRn9A"
+    },
+    {
+      "key": "ragheb",
+      "sheikh": "الدكتور راغب السرجاني",
+      "authorHost": "@RaghebElsergany",
+      "allowDefault": null,
+      "playlists": [
+        "PLORv40z5iItU",
+        "PLSVWH21xe614XZ4vDrwULvD4i-q7f0tTe",
+        "PLSVWH21xe614RW46OKvZ2zcvCIOOGjTlQ",
+        "PLSVWH21xe616RMxWgN76OF4jEWbZXLUHQ",
+        "PLSVWH21xe614dtepdlYr95CFUflR5NakO",
+        "PLSVWH21xe617nPX1hhiH5kjpuGqNS32gX",
+        "PLSVWH21xe614Ib-4WXXCRCJCkStWcThuf",
+        "PLSVWH21xe615sDzBbeTiopymClqydAS5e",
+        "PLSVWH21xe617NuxY3dD8bJFztfTC--C9R",
+        "PLSVWH21xe617xCD_QSNBsuIDI0kcITKf_",
+        "PLSVWH21xe616tcIkrREb3ufhwlJ2mo48o",
+        "PLSVWH21xe6156fai3GVvx_NWHQhdTAxwF",
+        "PLSVWH21xe615i9xV7h83tC3CPO3qhcJXR",
+        "PLSVWH21xe616kn9R7_hY2C-KwzMMAH_ME",
+        "PLSVWH21xe614skgxzhkilW9MI3E1gj11r",
+        "PLSVWH21xe617iL3ii4SOLY-wMEeSF0c0W",
+        "PLSVWH21xe614Ay9tVYVmNtxlfDB9XqW8a",
+        "PLSVWH21xe616yuA0IEu9yd6buBjthmidl",
+        "PLSVWH21xe617D3X0fcy_h4WSvB-F_1jvr",
+        "PLSVWH21xe616sYijquA8Jyzn0vR-vYyJR",
+        "PLSVWH21xe617MmebarCHhqlOhUzJI4FSP",
+        "PLSVWH21xe615EOW5GuAob7j5_n8L8g5wW",
+        "PLSVWH21xe617flZrLwI3IVaDu8xb26Jnt",
+        "PLSVWH21xe617QKoJgxc_iNMObfexfQRSN",
+        "PLSVWH21xe6149RbxYov5wBqfmyrsZGJzF",
+        "PLSVWH21xe6161smPTRw0XmUo6JC-vnNV_",
+        "PLSVWH21xe615QnRCK9F1tlTOm1VQMfqWd",
+        "PLSVWH21xe615ULr6lM_6wR6gXc9ZFv9zq",
+        "PLSVWH21xe615I-kEtPMJ1w6RUQzfMCaVb",
+        "PLSVWH21xe615SW5stUW1WLGavKSMwoHUD",
+        "PLSVWH21xe617GaGYEFmEYY3XGLYBiR-ZO",
+        "PLSVWH21xe615_sICcr12e2Hu9W51oCqbU",
+        "PLSVWH21xe617RqgAUT6xRhLpS-JaDnK1W",
+        "PLSVWH21xe616rhUMOm-p6WLWopMpuoHuM",
+        "PLSVWH21xe616DoqEtDfVMvs0DhusxCMng",
+        "PLSVWH21xe617LRB9O8MI3Y_UefUHv3dQb",
+        "PLSVWH21xe617qzmVAyAqrN76I3gU40xuX",
+        "PLSVWH21xe617C4UmFfeNkxa4Yat5sUbFU",
+        "PLSVWH21xe615zb0v85YIfKpLWbt5R38U_",
+        "PLSVWH21xe616Nf3KDylqb7ga98wYKckD7"
+      ]
+    }
+  ]
+}
