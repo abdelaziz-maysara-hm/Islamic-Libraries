@@ -162,13 +162,34 @@ document.addEventListener('DOMContentLoaded', function () {
   var ROOT = window.SITE_ROOT || '';
   var searchCatalogPromise = null;
 
+  var bookSearchRequested = false;
+  function loadVerifiedBookSearch() {
+    if (Array.isArray(window.BOOKS_SEARCH_INDEX) || bookSearchRequested) return;
+    bookSearchRequested = true;
+    var script = document.createElement('script');
+    script.src = ROOT + 'assets/js/books-search-index.js';
+    script.onload = function () {
+      document.querySelectorAll('[data-search-input]').forEach(function (input) {
+        if (input.value && input.value.trim()) input.dispatchEvent(new Event('input'));
+      });
+    };
+    script.onerror = function () {};
+    document.body.appendChild(script);
+  }
+
   function ensureSearchCatalog() {
-    if (Array.isArray(window.SEARCH_CATALOG)) return Promise.resolve(window.SEARCH_CATALOG);
+    if (Array.isArray(window.SEARCH_CATALOG)) {
+      loadVerifiedBookSearch();
+      return Promise.resolve(window.SEARCH_CATALOG);
+    }
     if (searchCatalogPromise) return searchCatalogPromise;
     searchCatalogPromise = new Promise(function (resolve) {
       var script = document.createElement('script');
       script.src = ROOT + 'assets/js/search-catalog.js';
-      script.onload = function () { resolve(window.SEARCH_CATALOG || []); };
+      script.onload = function () {
+        resolve(window.SEARCH_CATALOG || []);
+        loadVerifiedBookSearch();
+      };
       script.onerror = function () { resolve([]); };
       document.body.appendChild(script);
     });
@@ -177,7 +198,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function searchableItems() {
     var seen = new Set();
-    return (window.SITE_INDEX || []).concat(window.SEARCH_CATALOG || []).filter(function (item) {
+    return (window.SITE_INDEX || []).concat(window.SEARCH_CATALOG || [], window.BOOKS_SEARCH_INDEX || []).filter(function (item) {
       var key = String(item.url || '') + '\n' + String(item.title || '');
       if (seen.has(key)) return false;
       seen.add(key);
@@ -219,8 +240,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // The generated catalog puts the bare title in the first tag; the visible
   // title also contains the author. Match either form for actual book pages.
+  function isCatalogBookUrl(url) {
+    return /^kitab\/[^/?#]+\.html$/.test(url || '') || /^book\.html\?book=[1-9]\d*$/.test(url || '');
+  }
+
   function isExactBookMatch(item, query) {
-    return /^kitab\/[^/?#]+\.html$/.test(item.url || '') &&
+    return isCatalogBookUrl(item.url || '') &&
       (normalizeSearchText(item.title) === query ||
         normalizeSearchText((item.tags || [])[0]) === query);
   }

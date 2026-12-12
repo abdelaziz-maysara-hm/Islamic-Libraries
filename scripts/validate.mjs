@@ -245,5 +245,6 @@ execFileSync(process.execPath, [join(root, 'scripts', 'test-book-page.mjs')], { 
 execFileSync(process.execPath, [join(root, 'scripts', 'test-search.mjs')], { stdio: 'inherit' });
 execFileSync(process.execPath, [join(root, 'scripts', 'generate-book-pages.mjs'), '--check'], { stdio: 'inherit' });
 execFileSync(process.execPath, [join(root, 'scripts', 'generate-sitemap.mjs'), '--check'], { stdio: 'inherit' });
+execFileSync(process.execPath, [join(root, 'scripts', 'ingest-verified-books.mjs'), '--check'], { stdio: 'inherit' });
 
 console.log(`Validation passed: ${htmlFiles.length} HTML files, ${cssFiles.length} CSS files, ${jsFiles.length} JavaScript files, SEO, accessibility, security contracts, and all internal links.`);

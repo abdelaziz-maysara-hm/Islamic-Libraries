@@ -104,6 +104,25 @@ test('alternate catalog records are labeled, allowlisted, and not presented as t
   }
 });
 
+test('catalog books without a static page render on the book shell', () => {
+  const added = {
+    id: 214,
+    title: 'زاد الفقير',
+    author: 'ابن الهمام',
+    category: 'fiqh',
+    externalSource: 'https://waqfeya.net/books/example',
+    sourceReviewedOn: '2026-12-12',
+    verified: true,
+    pages: 12,
+  };
+  const result = open({ path: '/book.html', search: '?book=214', ready: true, books: [added] });
+  assert.equal(result.location.redirect, undefined);
+  assert.match(result.page.innerHTML, /<h1>زاد الفقير<\/h1>/);
+  assert.match(result.page.innerHTML, /https:\/\/waqfeya\.net\/books\/example/);
+  assert.match(result.page.innerHTML, /عدد الصفحات<\/span><strong>12<\/strong>/);
+  assert.equal(JSON.parse(result.head[0].textContent).url, 'https://islamiclibraries.com/book.html?book=214');
+});
+
 test('uncertain attribution stays visible without an asserted schema author', () => {
   const result = open({ ready: true, books: [{
     ...book, author: 'نسبة مختلف فيها', uncertainAttribution: true, sourceNote: 'بيان <المصدر>',

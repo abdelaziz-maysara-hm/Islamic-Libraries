@@ -1,6 +1,7 @@
 /* =============================================================
    صفحة تفاصيل الكتاب — kitab/{id}.html
-   الرابط القديم book.html?book=N (أو ?id=N) يحوّل إلى الصفحة الثابتة.
+   الكتاب 1..213: book.html?book=N يحوّل إلى الصفحة الثابتة.
+   كتب الفهرس الموسّع تُعرض هنا على book.html?book=N دون ملف ثابت.
    ============================================================= */
 (function () {
   function escapeHtml(value) {
@@ -59,7 +60,7 @@
     const books = window.ALL_BOOKS || [];
     const id = window.ILBookUrl.idFromLocation();
     const isShell = window.ILBookUrl.isBookShell();
-    if (isShell && id) {
+    if (isShell && id && window.ILBookUrl.hasStaticPage(id)) {
       location.replace(window.ILBookUrl.href(id));
       return;
     }
@@ -77,6 +78,7 @@
         '<h1>الكتاب غير موجود</h1>' +
         '<p style="color:var(--muted)">تأكد من الرابط أو ارجع لقائمة الكتب.</p>' +
         '<p style="margin-top:16px"><a href="' + catalogHref + '" style="color:var(--teal);font-weight:700">تصفح كل الكتب ←</a></p>' +
+        (window.BOOKS_CHUNKS_OK === false ? '<p>تعذّر تحميل جزء من الفهرس الموسّع. أعد المحاولة.</p>' : '') +
         '</div>';
       return;
     }
@@ -91,9 +93,9 @@
     const pageUrl = (window.ILBookUrl && window.ILBookUrl.canonical(book.id))
       || ('https://islamiclibraries.com/kitab/' + encodeURIComponent(String(book.id)) + '.html');
     function bookHref(bookId) {
-      return (window.ILBookUrl && window.ILBookUrl.href(bookId))
-        || ((window.SITE_ROOT || '') + 'kitab/' + encodeURIComponent(String(bookId)) + '.html');
+      return window.ILBookUrl.href(bookId);
     }
+    const pagesValue = Number.isInteger(book.pages) && book.pages > 0 ? book.pages : 0;
     const pageDescription = book.title + ' — ' + book.author + ' — بيانات الكتاب والمصدر وكتب ذات صلة في المكتبات الإسلامية.';
 
     document.title = book.title + ' — ' + book.author + ' | المكتبات الإسلامية';
@@ -187,6 +189,7 @@
       '<div class="book-source-grid">' +
       '<div class="book-source-item"><span>المصدر</span><strong>' + escapeHtml(source ? source.label : 'غير متاح حاليًا') + '</strong></div>' +
       '<div class="book-source-item"><span>حالة الرابط</span><strong>' + escapeHtml(sourceStatus) + '</strong></div>' +
+      (pagesValue ? '<div class="book-source-item"><span>عدد الصفحات</span><strong>' + String(pagesValue) + '</strong></div>' : '') +
       '<div class="book-source-item"><span>القراءة داخل الموقع</span><strong>غير متاحة حاليًا</strong></div>' +
       '</div>' +
       (book.sourceNote ? '<p class="book-reader-note">' + escapeHtml(book.sourceNote) + '</p>' : '') +
@@ -228,7 +231,12 @@
   }
 
   function boot() {
-    if (window.BOOKS_READY || window.ILBookUrl?.isBookShell()) {
+    var shellId = window.ILBookUrl && window.ILBookUrl.idFromLocation();
+    if (window.ILBookUrl?.isBookShell() && shellId && window.ILBookUrl.hasStaticPage(shellId)) {
+      location.replace(window.ILBookUrl.href(shellId));
+      return;
+    }
+    if (window.BOOKS_READY) {
       render();
       return;
     }

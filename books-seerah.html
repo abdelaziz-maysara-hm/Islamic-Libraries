@@ -96,6 +96,8 @@
     <span class="eyebrow">قسم السيرة النبوية</span>
     <h1>فروع السيرة النبوية</h1>
     <p>اختر المرحلة اللي عايز تقرأ عنها، وهتلاقي جواها كتب ودروس ونبذة مختصرة.</p>
+    <p id="catalogLiveCount" data-category="seerah" aria-live="polite">عدد كتب السيرة والتاريخ في الفهرس يُحسب من بيانات الكتب.</p>
+    <p><a href="books-all.html?category=seerah">ابحث في كتب السيرة والتاريخ وانتقل بين صفحاتها</a></p>
   </div>
 </section>
 
@@ -160,10 +162,12 @@
   </div>
 </footer>
 
-<script>window.SITE_ROOT = "";</script>
+<script>window.SITE_ROOT = ""; window.BOOKS_LOAD_MODE = "meta";</script>
 <script src="assets/js/search-data.js"></script>
 <script src="assets/js/topics.js"></script>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/books-data.js?v=20261212"></script>
+<script src="assets/js/books-category-count.js"></script>
 <script data-goatcounter="https://princezizo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
