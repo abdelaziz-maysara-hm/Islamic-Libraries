@@ -8,7 +8,8 @@
     "generate:book-pages": "node scripts/generate-book-pages.mjs",
     "inventory": "node scripts/content-inventory.mjs",
     "validate": "node scripts/validate.mjs",
-    "generate:sitemap": "node scripts/generate-sitemap.mjs"
+    "generate:sitemap": "node scripts/generate-sitemap.mjs",
+    "ingest:videos": "node scripts/ingest-videos.mjs"
   },
   "engines": {
     "node": ">=20"

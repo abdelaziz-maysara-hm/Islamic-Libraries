@@ -130,27 +130,55 @@
         <div class="cat-icon">📗</div>
         <h3>التفسير</h3>
         <p>دروس في تفسير آيات القرآن الكريم.</p>
-        <span class="count">شاهد الدروس</span>
+        <span class="count" data-video-count="tafsir">شاهد الدروس</span>
       </a>
       <a href="videos-fiqh.html" class="cat-card">
         <div class="cat-icon">⚖️</div>
         <h3>الفقه</h3>
         <p>شروح لأحكام العبادات والمعاملات.</p>
-        <span class="count">شاهد الدروس</span>
+        <span class="count" data-video-count="fiqh">شاهد الدروس</span>
       </a>
       <a href="videos-seerah.html" class="cat-card">
         <div class="cat-icon">🕌</div>
         <h3>السيرة النبوية</h3>
         <p>دروس في سيرة النبي ﷺ ومغازيه.</p>
-        <span class="count">شاهد الدروس</span>
+        <span class="count" data-video-count="seerah">شاهد الدروس</span>
       </a>
       <a href="videos-aqeedah.html" class="cat-card">
         <div class="cat-icon">🕋</div>
         <h3>العقيدة</h3>
         <p>شروح لأصول الاعتقاد ونواقض الإسلام.</p>
-        <span class="count">شاهد الدروس</span>
+        <span class="count" data-video-count="aqeedah">شاهد الدروس</span>
+      </a>
+      <a href="videos-hadith.html" class="cat-card">
+        <div class="cat-icon">📿</div>
+        <h3>الحديث</h3>
+        <p>شروح الأحاديث والمتون وعلوم المصطلح.</p>
+        <span class="count" data-video-count="hadith">شاهد الدروس</span>
+      </a>
+      <a href="videos-tazkiyah.html" class="cat-card">
+        <div class="cat-icon">💚</div>
+        <h3>التزكية</h3>
+        <p>دروس في أعمال القلوب والآداب والرقائق.</p>
+        <span class="count" data-video-count="tazkiyah">شاهد الدروس</span>
+      </a>
+      <a href="videos-tilawa.html" class="cat-card">
+        <div class="cat-icon">🎙️</div>
+        <h3>التلاوات</h3>
+        <p>تلاوات قرآنية من القناة الرسمية للشيخ العفاسي.</p>
+        <span class="count" data-video-count="tilawa">شاهد الدروس</span>
       </a>
     </div>
+  </div>
+</section>
+
+<section id="video-catalog" class="video-catalog-section" data-video-section="" aria-labelledby="video-catalog-title">
+  <div class="wrap">
+    <h2 id="video-catalog-title" style="margin-bottom:8px;">فهرس الدروس المرئية</h2>
+    <p class="video-catalog-lead">ابحث في الدروس الموثّقة من القنوات الرسمية، وصفِّها بالشيخ أو القسم، وشغّلها من الصفحة. العدد الظاهر يُحسب من الفهرس نفسه.</p>
+    <p class="video-catalog-lead">الفهرس فيه <strong data-video-count="all">...</strong>.</p>
+    <div id="videoCatalogApp" aria-busy="true"></div>
+    <noscript><p>البحث والتشغيل من الفهرس يحتاجان JavaScript. روابط الدروس المختارة وروابط القنوات في هذه الصفحة تبقى ظاهرة.</p></noscript>
   </div>
 </section>
 
@@ -182,6 +210,7 @@
 <script src="assets/js/search-data.js"></script>
 <script src="assets/js/topics.js"></script>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/videos-catalog.js"></script>
 <script data-goatcounter="https://princezizo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
