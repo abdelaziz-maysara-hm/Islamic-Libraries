@@ -437,14 +437,17 @@ function matchingProviderIds(name, entries) {
   });
   return hits;
 }
-window.mergeReciterCatalog = function (snapshotEntries, liveEntries) {
+window.mergeReciterCatalog = function (snapshotEntries, liveEntries, excluded) {
+  var blocked = new Set((excluded || []).map(function (entry) { return entry.mp3ReciterId + ':' + entry.mp3MoshafId; }));
   var merged = (snapshotEntries || []).map(function (entry) { return Object.assign({}, entry); });
   var byMoshaf = new Map();
   merged.forEach(function (entry) {
     if (entry.source === 'mp3quran' && entry.mp3ReciterId && entry.mp3MoshafId) byMoshaf.set(entry.mp3ReciterId + ':' + entry.mp3MoshafId, entry);
   });
   (liveEntries || []).forEach(function (entry) {
-    var existing = byMoshaf.get(entry.mp3ReciterId + ':' + entry.mp3MoshafId);
+    var key = entry.mp3ReciterId + ':' + entry.mp3MoshafId;
+    if (blocked.has(key)) return;
+    var existing = byMoshaf.get(key);
     if (existing) {
       existing.mp3base = entry.mp3base;
       if (entry.surahs) existing.surahs = entry.surahs.slice();
@@ -479,7 +482,7 @@ window.loadAllReciters = async function (forceRefresh = false) {
     var live = null;
     var liveFailed = false;
     function emit() {
-      if (snapshot && live) publishReciters(window.mergeReciterCatalog(snapshot.entries, live.entries), live.status, live.updatedAt);
+      if (snapshot && live) publishReciters(window.mergeReciterCatalog(snapshot.entries, live.entries, snapshot.excluded), live.status, live.updatedAt);
       else if (snapshot) publishReciters(snapshot.entries, 'snapshot', Date.parse(snapshot.verifiedOn) || Date.now());
       else if (live && snapshotFailed) publishReciters(live.entries, live.status, live.updatedAt);
       else if (snapshotFailed && liveFailed) {

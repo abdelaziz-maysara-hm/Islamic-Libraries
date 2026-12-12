@@ -1,6 +1,14 @@
 {
   "version": 1,
   "verifiedOn": "2026-12-12",
+  "excluded": [
+    {
+      "source": "mp3quran",
+      "mp3ReciterId": 51,
+      "mp3MoshafId": 53,
+      "reason": "Al-Fatiha sample began with zero bytes, not an MP3 frame"
+    }
+  ],
   "distinctReciters": 302,
   "recordings": 356,
   "sources": {

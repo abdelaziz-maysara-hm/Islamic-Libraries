@@ -94,6 +94,8 @@ assert.equal(merged.find((entry) => entry.mp3MoshafId === 4).id, '1');
 assert.equal(merged.find((entry) => entry.mp3MoshafId === 4).mp3base, 'https://cdn.mp3quran.net/audio/demo/r1/');
 assert.equal(merged.some((entry) => entry.id === 'in-ar.extra'), true);
 assert.equal(merged.some((entry) => entry.id === 'in-ar.same'), false);
+const blocked = catalog.mergeReciterCatalog([], [{ mp3ReciterId: 51, mp3MoshafId: 53, providerId: 'mp3quran:51', source: 'mp3quran', readerName: 'عبدالباسط عبدالصمد', narration: 'حفص', name: 'عبدالباسط عبدالصمد — حفص', mp3base: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/' }], snapshot.excluded);
+assert.equal(blocked.length, 0);
 
 const offline = loadCatalog();
 const snapshotBody = readFileSync(join(root, 'assets/data/reciters-snapshot.json'), 'utf8');
