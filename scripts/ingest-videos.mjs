@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import {
   SECTION_NAMES,
@@ -10,6 +11,7 @@ import {
   classifySection,
   cleanTitle,
   dedupeTitles,
+  isAlafasyText,
   passesQuality,
   sheikhFor,
   takeDiverse,
@@ -187,7 +189,8 @@ async function verifyAll(items, channels) {
     const channel = byKey.get(item.channel);
     const data = result.data;
     const unavailable = !result.ok || !data?.title || /unavailable|private video|deleted video/i.test(data.title);
-    const trusted = !unavailable && authorMatches(data, channel.authorHost);
+    const banned = isAlafasyText(data?.title) || isAlafasyText(data?.author_name) || isAlafasyText(data?.author_url) || isAlafasyText(item.title);
+    const trusted = !unavailable && !banned && authorMatches(data, channel.authorHost);
     if (!trusted) {
       rejected += 1;
     } else {
@@ -293,8 +296,89 @@ async function writeCatalog(selected, sources) {
   return { total, sections, channelMeta };
 }
 
+async function replaceTilawaCatalog(sources) {
+  const tilawaChannels = sources.channels.filter((channel) => sources.mix.tilawa?.[channel.key]);
+  if (!tilawaChannels.length) throw new Error('No tilawa channels configured');
+  if (tilawaChannels.some((channel) => /alafasy|mishari/i.test(channel.authorHost))) {
+    throw new Error('Alafasy is not an allowed tilawa source');
+  }
+  console.log('Extracting reciter playlists with yt-dlp (no video downloads)...');
+  const extracted = await mapPool(tilawaChannels, 4, async (channel) => {
+    const rows = await extractChannel(channel);
+    console.log(`${channel.key}: ${rows.length} rows`);
+    return rows;
+  });
+  const tilawaSources = {
+    ...sources,
+    featured: [],
+    channels: tilawaChannels,
+    preselect: { ...sources.preselect, tilawa: Math.max(sources.preselect.tilawa || 0, 900) },
+  };
+  const { groupedCounts, preselected } = prepareCandidates(extracted.flat(), tilawaSources);
+  console.log('Tilawa pools', groupedCounts);
+  const tilawaCandidates = preselected.filter((item) => item.section === 'tilawa');
+  console.log(`Preselected tilawa for oEmbed: ${tilawaCandidates.length}`);
+  const { kept, verified, rejected } = await verifyAll(tilawaCandidates, tilawaChannels);
+  const chosen = takeDiverse(kept, sources.targets.tilawa, sources.mix.tilawa).slice(0, sources.targets.tilawa);
+  if (chosen.length !== sources.targets.tilawa) {
+    throw new Error(`Needed ${sources.targets.tilawa} tilawa videos, verified ${chosen.length}`);
+  }
+  if (chosen.some((item) => isAlafasyText(item.title) || isAlafasyText(item.sheikh) || isAlafasyText(item.authorName) || isAlafasyText(item.authorUrl))) {
+    throw new Error('Alafasy video slipped into the tilawa selection');
+  }
+  const context = { window: {} };
+  vm.runInNewContext(await readFile(manifestPath, 'utf8'), context);
+  const manifest = context.window.VIDEOS_MANIFEST;
+  const oldTilawa = new Set(manifest.chunks.filter((chunk) => chunk.section === 'tilawa').map((chunk) => chunk.file));
+  await Promise.all([...oldTilawa].map((file) => rm(join(root, 'assets', 'js', file), { force: true })));
+  const parts = chunkRows(chosen.map(toRow).sort((a, b) => a[4].localeCompare(b[4])), sources.chunkSize || 250);
+  const tilawaChunks = [];
+  const writes = parts.map((part, index) => {
+    const file = `videos-chunk-tilawa-${String(index + 1).padStart(2, '0')}.js`;
+    tilawaChunks.push({ file: `videos/${file}`, section: 'tilawa', count: part.length });
+    const source = `window.VIDEOS_PARTS = window.VIDEOS_PARTS || [];\nwindow.VIDEOS_PARTS.push(${JSON.stringify({ section: 'tilawa', rows: part })});\n`;
+    return writeFile(join(chunkDirectory, file), source);
+  });
+  const counts = new Map();
+  for (const item of chosen) counts.set(item.channel, (counts.get(item.channel) || 0) + 1);
+  manifest.chunks = manifest.chunks.filter((chunk) => chunk.section !== 'tilawa').concat(tilawaChunks);
+  manifest.channels = manifest.channels.filter((channel) => channel.key !== 'alafasy');
+  for (const channel of tilawaChannels) {
+    manifest.channels.push({
+      key: channel.key,
+      sheikh: channel.sheikh,
+      authorHost: channel.authorHost,
+      count: counts.get(channel.key) || 0,
+    });
+  }
+  const tilawaSection = manifest.sections.find((section) => section.id === 'tilawa');
+  if (tilawaSection) tilawaSection.count = chosen.length;
+  manifest.total = manifest.sections.reduce((sum, section) => sum + section.count, 0);
+  writes.push(writeFile(manifestPath, `window.VIDEOS_MANIFEST = ${JSON.stringify(manifest, null, 2)};\n`));
+  await Promise.all(writes);
+  const breakdown = tilawaChannels.map((channel) => ({
+    sheikh: channel.sheikh,
+    authorHost: channel.authorHost,
+    count: counts.get(channel.key) || 0,
+  }));
+  console.log(JSON.stringify({
+    verified,
+    rejected,
+    tilawa: chosen.length,
+    total: manifest.total,
+    breakdown,
+  }, null, 2));
+  if (manifest.total !== sources.target) {
+    throw new Error(`Catalog total is ${manifest.total}, expected ${sources.target}`);
+  }
+}
+
 async function main() {
   const sources = JSON.parse(await readFile(sourcesPath, 'utf8'));
+  if (process.argv.includes('--replace-tilawa')) {
+    await replaceTilawaCatalog(sources);
+    return;
+  }
   console.log('Extracting playlist metadata with yt-dlp (no video downloads)...');
   const extracted = await mapPool(sources.channels, 3, async (channel) => {
     const rows = await extractChannel(channel);

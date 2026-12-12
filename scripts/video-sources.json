@@ -20,7 +20,7 @@
     "seerah": 1000,
     "aqeedah": 700,
     "tazkiyah": 600,
-    "tilawa": 700
+    "tilawa": 900
   },
   "mix": {
     "tafsir": { "sharawi": 0.62, "uthaymeen": 0.2, "binbaz": 0.08, "bouti": 0.05, "islamweb": 0.05 },
@@ -29,7 +29,18 @@
     "seerah": { "bouti": 0.45, "ragheb": 0.4, "islamweb": 0.1, "uthaymeen": 0.05 },
     "aqeedah": { "uthaymeen": 0.45, "bouti": 0.25, "binbaz": 0.15, "islamweb": 0.15 },
     "tazkiyah": { "bouti": 0.35, "binbaz": 0.25, "uthaymeen": 0.2, "ragheb": 0.1, "islamweb": 0.1 },
-    "tilawa": { "alafasy": 1 }
+    "tilawa": {
+      "minshawi": 0.1,
+      "husary": 0.1,
+      "abdulbasit": 0.1,
+      "maher": 0.1,
+      "dosari": 0.1,
+      "qatami": 0.1,
+      "ghamdi": 0.1,
+      "sudais": 0.1,
+      "idris": 0.1,
+      "sobhi": 0.1
+    }
   },
   "featured": [
     "O84qzzW08dw",
@@ -37,8 +48,7 @@
     "U1hBTCgiR2M",
     "sXoldpfcS-g",
     "0Zcsx_gEnYw",
-    "RC0a2_0wgvw",
-    "4-z_bX60OXA"
+    "RC0a2_0wgvw"
   ],
   "channels": [
     {
@@ -77,11 +87,74 @@
       "uploads": "https://www.youtube.com/playlist?list=UUeH0M5ZjsNE1BDBs-AeH4sA"
     },
     {
-      "key": "alafasy",
-      "sheikh": "الشيخ مشاري راشد العفاسي",
-      "authorHost": "@alafasy",
+      "key": "minshawi",
+      "sheikh": "الشيخ محمد صديق المنشاوي",
+      "authorHost": "@ElMenshawiOfficial",
       "allowDefault": null,
-      "uploads": "https://www.youtube.com/playlist?list=UUmMcOjsVehVlEOteyrhjI2Q"
+      "uploads": "https://www.youtube.com/playlist?list=UUSdyoKDGT4Y8p6PFeeoCNnw"
+    },
+    {
+      "key": "husary",
+      "sheikh": "الشيخ محمود خليل الحصري",
+      "authorHost": "@HosariOfficial",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UUfJ6dB1ZitXCWC8RmY9NJrQ"
+    },
+    {
+      "key": "abdulbasit",
+      "sheikh": "الشيخ عبد الباسط عبد الصمد",
+      "authorHost": "@AbdulbasitOfficial",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UUt2q-yViX-xRLjt3Si81EFQ"
+    },
+    {
+      "key": "maher",
+      "sheikh": "الشيخ ماهر المعيقلي",
+      "authorHost": "@MaherAlMuaiqly",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UUfimgqx1TcWuLkgcrm2Rkdw"
+    },
+    {
+      "key": "dosari",
+      "sheikh": "الشيخ ياسر الدوسري",
+      "authorHost": "@YasserAl-Dosari-h3h",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UUmaUH1Oq6NIyvylrqqf9WAg"
+    },
+    {
+      "key": "qatami",
+      "sheikh": "الشيخ ناصر القطامي",
+      "authorHost": "@Alqtami",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UU-AuvzIPDgBmvoDMlLhBuFQ"
+    },
+    {
+      "key": "ghamdi",
+      "sheikh": "الشيخ سعد الغامدي",
+      "authorHost": "@SheikhSaadAlGhamdi",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UUL8fnPgqDPPBbUphwdv99og"
+    },
+    {
+      "key": "sudais",
+      "sheikh": "الشيخ عبد الرحمن السديس",
+      "authorHost": "@sheikhsudaisofficial",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UUw9Ua8fLBPCetGwLmccbvtw"
+    },
+    {
+      "key": "idris",
+      "sheikh": "الشيخ إدريس أبكر",
+      "authorHost": "@idreesabkarCom",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UUcInArUOWd9AV2UUos9xvjg"
+    },
+    {
+      "key": "sobhi",
+      "sheikh": "القارئ إسلام صبحي",
+      "authorHost": "@islam_sobhi",
+      "allowDefault": null,
+      "uploads": "https://www.youtube.com/playlist?list=UUzU3jMTL1mFb3Ql9g-pRn9A"
     },
     {
       "key": "ragheb",

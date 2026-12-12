@@ -41,7 +41,7 @@ window.SITE_INDEX = [
   { type: "فيديو - عقيدة", title: "شرح نواقض الإسلام", tags: ["عقيدة", "فيديو"], url: "videos-aqeedah.html" },
   { type: "فيديو - حديث", title: "دروس في الحديث وعلومه", tags: ["حديث", "مصطلح", "فيديو"], url: "videos-hadith.html" },
   { type: "فيديو - تزكية", title: "دروس في التزكية والرقائق", tags: ["تزكية", "رقائق", "آداب", "فيديو"], url: "videos-tazkiyah.html" },
-  { type: "فيديو - تلاوة", title: "تلاوات قرآنية", tags: ["تلاوة", "قرآن", "العفاسي", "فيديو"], url: "videos-tilawa.html" },
+  { type: "فيديو - تلاوة", title: "تلاوات قرآنية", tags: ["تلاوة", "قرآن", "قراء", "فيديو"], url: "videos-tilawa.html" },
   { type: "فيديو - تفسير", title: "تفسير سورة الفاتحة", tags: ["الفاتحة", "الشعراوي", "فيديو"], url: "videos-tafsir.html#al-fatihah-ash-sharawi" },
   { type: "فيديو - تفسير", title: "تفسير سورة الإخلاص", tags: ["الإخلاص", "الشعراوي", "فيديو"], url: "videos-tafsir.html#al-ikhlas-ash-sharawi" },
   { type: "فيديو - فقه", title: "تربية الأبناء على الصلاة", tags: ["الصلاة", "الأبناء", "ابن باز", "فيديو"], url: "videos-fiqh.html#teaching-children-prayer" },

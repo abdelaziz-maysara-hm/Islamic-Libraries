@@ -11,6 +11,14 @@ const SECTION_NAMES = {
 };
 
 const BLOCKED_TITLE = /بث مباشر|shorts|شورت|#short|بنين و\s*بنات|فتبينوا|انحياز(?:ه)? للنظام/i;
+const ALAFASY_TEXT = /عفاسي|مشاري راشد|alafasy|mishary|mishari/i;
+const TILAWA_CHANNELS = new Set([
+  'minshawi', 'husary', 'abdulbasit', 'maher', 'dosari', 'qatami', 'ghamdi', 'sudais', 'idris', 'sobhi',
+]);
+
+function isAlafasyText(value) {
+  return ALAFASY_TEXT.test(String(value || ''));
+}
 
 function arabicLetters(value) {
   return (String(value || '').match(/[\u0600-\u06FF]/g) || []).length;
@@ -26,8 +34,9 @@ function cleanTitle(value) {
 
 function classifySection(channelKey, title) {
   const text = String(title || '');
-  if (channelKey === 'alafasy') {
-    if (/نشيد|أنشود|معلقة|أذان|دعاء|قصيدة/.test(text)) return null;
+  if (isAlafasyText(text)) return null;
+  if (TILAWA_CHANNELS.has(channelKey)) {
+    if (/نشيد|أنشود|معلقة|أذان|قصيدة/.test(text)) return null;
     if (/سورة|جزء\s|تلاوة/.test(text)) return 'tilawa';
     return null;
   }
@@ -46,7 +55,7 @@ function passesQuality(video, rules) {
   if (video.duration < rules.minDuration || video.duration > rules.maxDuration) return false;
   const title = cleanTitle(video.title);
   if (arabicLetters(title) < rules.minArabicLetters) return false;
-  if (BLOCKED_TITLE.test(title)) return false;
+  if (isAlafasyText(title) || BLOCKED_TITLE.test(title)) return false;
   return true;
 }
 
@@ -91,25 +100,54 @@ function dedupeTitles(items) {
 function takeDiverse(pool, limit, mix) {
   const sorted = [...pool].sort(compareLessons);
   if (!limit) return [];
+  const buckets = new Map();
+  for (const item of sorted) {
+    const list = buckets.get(item.channel) || [];
+    list.push(item);
+    buckets.set(item.channel, list);
+  }
+  const channels = mix && Object.keys(mix).length ? Object.keys(mix) : [...buckets.keys()];
+  for (const channel of buckets.keys()) {
+    if (!channels.includes(channel)) channels.push(channel);
+  }
+  const caps = new Map(channels.map((channel) => [
+    channel,
+    mix && mix[channel] != null ? Math.max(0, Math.round(limit * mix[channel])) : limit,
+  ]));
   const chosen = [];
   const used = new Set();
-  const channels = mix ? Object.keys(mix) : [];
-  for (const channel of channels) {
-    const cap = Math.max(0, Math.round(limit * mix[channel]));
-    let taken = 0;
-    for (const item of sorted) {
-      if (chosen.length >= limit || taken >= cap) break;
-      if (item.channel !== channel || used.has(item.youtubeId)) continue;
-      chosen.push(item);
-      used.add(item.youtubeId);
-      taken += 1;
+  const cursors = new Map(channels.map((channel) => [channel, 0]));
+  function pull(channel, respectCap) {
+    const bucket = buckets.get(channel) || [];
+    let cursor = cursors.get(channel) || 0;
+    const taken = chosen.reduce((sum, item) => sum + (item.channel === channel ? 1 : 0), 0);
+    if (respectCap && taken >= (caps.get(channel) ?? 0)) return false;
+    while (cursor < bucket.length && used.has(bucket[cursor].youtubeId)) cursor += 1;
+    if (cursor >= bucket.length) {
+      cursors.set(channel, cursor);
+      return false;
+    }
+    const item = bucket[cursor];
+    cursors.set(channel, cursor + 1);
+    used.add(item.youtubeId);
+    chosen.push(item);
+    return true;
+  }
+  let progressed = true;
+  while (chosen.length < limit && progressed) {
+    progressed = false;
+    for (const channel of channels) {
+      if (chosen.length >= limit) break;
+      if (pull(channel, true)) progressed = true;
     }
   }
-  for (const item of sorted) {
-    if (chosen.length >= limit) break;
-    if (used.has(item.youtubeId)) continue;
-    chosen.push(item);
-    used.add(item.youtubeId);
+  progressed = true;
+  while (chosen.length < limit && progressed) {
+    progressed = false;
+    for (const channel of channels) {
+      if (chosen.length >= limit) break;
+      if (pull(channel, false)) progressed = true;
+    }
   }
   return chosen;
 }
@@ -165,8 +203,17 @@ function refineSheikh(channelKey, title, fallback) {
     binbaz: 'باز',
     sharawi: 'شعراوي',
     bouti: 'بوطي',
-    alafasy: 'عفاسي',
     ragheb: 'سرجاني',
+    minshawi: 'منشا',
+    husary: 'حصر',
+    abdulbasit: 'باسط',
+    maher: 'معيقل',
+    dosari: 'دوسر',
+    qatami: 'قطام',
+    ghamdi: 'غامد',
+    sudais: 'سديس',
+    idris: 'بكر',
+    sobhi: 'صبحي',
   }[channelKey];
   if (token && name.includes(token)) return fallback;
   name = name.replace(/^الشيخ\s+/, '');
@@ -201,6 +248,7 @@ export {
   chunkRows,
   classifySection,
   cleanTitle,
+  isAlafasyText,
   compareLessons,
   dedupeTitles,
   lessonScore,

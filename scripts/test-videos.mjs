@@ -6,6 +6,7 @@ import { runInNewContext } from 'node:vm';
 import {
   balanceSections,
   classifySection,
+  isAlafasyText,
   passesQuality,
   refineSheikh,
   sheikhFor,
@@ -16,8 +17,10 @@ const rules = { minDuration: 45, maxDuration: 12600, minArabicLetters: 12 };
 
 test('lesson titles land in the expected section', () => {
   assert.equal(classifySection('sharawi', 'تفسير سورة الفاتحة'), 'tafsir');
-  assert.equal(classifySection('alafasy', 'سورة البقرة للشيخ العفاسي'), 'tilawa');
-  assert.equal(classifySection('alafasy', 'أنشودة جديدة'), null);
+  assert.equal(classifySection('minshawi', 'سورة البقرة للشيخ المنشاوي'), 'tilawa');
+  assert.equal(classifySection('minshawi', 'أنشودة جديدة طويلة'), null);
+  assert.equal(classifySection('husary', 'سورة يس للشيخ مشاري راشد العفاسي'), null);
+  assert.equal(isAlafasyText('Mishary Alafasy'), true);
   assert.equal(classifySection('binbaz', 'حكم الصلاة للمسافر'), 'fiqh');
   assert.equal(classifySection('bouti', 'فقه السيرة النبوية: مقدمة'), 'seerah');
   assert.equal(classifySection('uthaymeen', 'شرح رياض الصالحين'), 'hadith');
@@ -45,6 +48,11 @@ test('quality filter keeps real lesson rows and drops clips without enough Arabi
     youtubeId: 'abcdefghijk',
     duration: 400,
     title: 'English lesson title only',
+  }, rules), false);
+  assert.equal(passesQuality({
+    youtubeId: 'abcdefghijk',
+    duration: 400,
+    title: 'سورة البقرة للشيخ مشاري راشد العفاسي',
   }, rules), false);
 });
 
@@ -120,6 +128,11 @@ test('verified video chunks match the manifest', () => {
   }
   assert.equal(manifest.sections.reduce((sum, section) => sum + section.count, 0), manifest.total);
   for (const youtubeId of sources.featured) assert.equal(seen.has(youtubeId), true, youtubeId);
+  for (const row of loaded) {
+    const blob = row.join(' ');
+    assert.equal(/عفاسي|alafasy|mishary|mishari/i.test(blob), false, row[4]);
+  }
+  assert.equal(manifest.channels.some((channel) => /alafasy/i.test(channel.authorHost || '')), false);
   const catalogSource = readFileSync(new URL('../assets/js/videos-catalog.js', import.meta.url), 'utf8');
   assert.equal(catalogSource.includes('innerHTML'), false);
   assert.equal(catalogSource.includes('youtube-nocookie.com/embed/'), true);

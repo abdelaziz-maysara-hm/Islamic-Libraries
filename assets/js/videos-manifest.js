@@ -90,16 +90,70 @@ window.VIDEOS_MANIFEST = {
       "count": 456
     },
     {
-      "key": "alafasy",
-      "sheikh": "الشيخ مشاري راشد العفاسي",
-      "authorHost": "@alafasy",
-      "count": 500
-    },
-    {
       "key": "ragheb",
       "sheikh": "الدكتور راغب السرجاني",
       "authorHost": "@RaghebElsergany",
       "count": 230
+    },
+    {
+      "key": "minshawi",
+      "sheikh": "الشيخ محمد صديق المنشاوي",
+      "authorHost": "@ElMenshawiOfficial",
+      "count": 57
+    },
+    {
+      "key": "husary",
+      "sheikh": "الشيخ محمود خليل الحصري",
+      "authorHost": "@HosariOfficial",
+      "count": 57
+    },
+    {
+      "key": "abdulbasit",
+      "sheikh": "الشيخ عبد الباسط عبد الصمد",
+      "authorHost": "@AbdulbasitOfficial",
+      "count": 56
+    },
+    {
+      "key": "maher",
+      "sheikh": "الشيخ ماهر المعيقلي",
+      "authorHost": "@MaherAlMuaiqly",
+      "count": 56
+    },
+    {
+      "key": "dosari",
+      "sheikh": "الشيخ ياسر الدوسري",
+      "authorHost": "@YasserAl-Dosari-h3h",
+      "count": 35
+    },
+    {
+      "key": "qatami",
+      "sheikh": "الشيخ ناصر القطامي",
+      "authorHost": "@Alqtami",
+      "count": 56
+    },
+    {
+      "key": "ghamdi",
+      "sheikh": "الشيخ سعد الغامدي",
+      "authorHost": "@SheikhSaadAlGhamdi",
+      "count": 56
+    },
+    {
+      "key": "sudais",
+      "sheikh": "الشيخ عبد الرحمن السديس",
+      "authorHost": "@sheikhsudaisofficial",
+      "count": 15
+    },
+    {
+      "key": "idris",
+      "sheikh": "الشيخ إدريس أبكر",
+      "authorHost": "@idreesabkarCom",
+      "count": 56
+    },
+    {
+      "key": "sobhi",
+      "sheikh": "القارئ إسلام صبحي",
+      "authorHost": "@islam_sobhi",
+      "count": 56
     }
   ],
   "chunks": [
