@@ -111,6 +111,13 @@ window.SITE_INDEX = [
 
   // ---- Articles & site pages ----
   { type: "مقالات", title: "كل المقالات", tags: ["مقالات", "مقال"], url: "articles.html" },
+  { type: "فهرس مقالات", title: "مقالات القرآن وعلومه والتفسير", tags: ["مقالات", "تفسير", "علوم القرآن"], url: "articles/topics/quran.html" },
+  { type: "فهرس مقالات", title: "مقالات العقيدة", tags: ["مقالات", "عقيدة", "توحيد"], url: "articles/topics/aqeedah.html" },
+  { type: "فهرس مقالات", title: "مقالات الفقه والعبادات", tags: ["مقالات", "فقه", "عبادات"], url: "articles/topics/fiqh.html" },
+  { type: "فهرس مقالات", title: "مقالات الحديث والسنة", tags: ["مقالات", "حديث", "سنة"], url: "articles/topics/hadith.html" },
+  { type: "فهرس مقالات", title: "مقالات السيرة والتاريخ", tags: ["مقالات", "سيرة"], url: "articles/topics/seerah.html" },
+  { type: "فهرس مقالات", title: "مقالات الأذكار والآداب والتزكية", tags: ["مقالات", "أذكار", "آداب"], url: "articles/topics/adab.html" },
+  { type: "فهرس مقالات", title: "مقالات الأسرة والمجتمع", tags: ["مقالات", "أسرة"], url: "articles/topics/family.html" },
   { type: "مقال", title: "كيف تبدأ حفظ القرآن الكريم؟ خطة عملية للمبتدئين", tags: ["حفظ", "حفظ القرآن", "مراجعة", "مبتدئين"], url: "articles/how-to-start-memorizing-quran.html" },
   { type: "مقال", title: "أحكام النون الساكنة والتنوين للمبتدئين", tags: ["تجويد", "نون ساكنة", "تنوين", "إظهار", "إدغام", "إقلاب", "إخفاء"], url: "articles/noon-sakinah-tanween-rules.html" },
   { type: "مقال", title: "فضائل سورة الملك وآية الكرسي وآخر البقرة — ما صحّ منها", tags: ["فضائل", "آية الكرسي", "سورة الملك", "خواتيم البقرة", "تبارك"], url: "articles/virtues-ayat-al-kursi-al-baqarah-al-mulk.html" },
