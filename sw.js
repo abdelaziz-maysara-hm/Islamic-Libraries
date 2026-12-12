@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'islamic-libraries-';
-const CACHE_NAME = CACHE_PREFIX + 'v4';
+const CACHE_NAME = CACHE_PREFIX + 'v5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,9 @@ const CORE_ASSETS = [
   './assets/js/search-catalog.js',
   './assets/js/topics.js',
   './assets/js/quran.js',
+  './assets/js/reciter-identity.js',
   './assets/js/reciters-data.js',
+  './assets/data/reciters-snapshot.json',
   './assets/js/theme-init.js',
   './assets/icons/app-icon.svg',
   './manifest.webmanifest',

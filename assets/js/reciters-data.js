@@ -1,7 +1,8 @@
 /* =========================================================
-   بيانات القراء — تم التحقق من جميع الروابط فعلياً (HTTP 200)
-   المصدر: mp3quran.net الرسمي عبر API الخاص بهم (www.mp3quran.net/api/v3/reciters)
-   كل قارئ هنا لديه تسجيل كامل للقرآن (114 سورة) بصوت واضح، مصدره موثّق ومُختبر.
+   بيانات القراء.
+   القائمة القصيرة أدناه تبقى للاستخدام دون شبكة وللحفاظ على المعرفات والصور.
+   الفهرس الكامل (300+ قارئ) في assets/data/reciters-snapshot.json،
+   ويُحدَّث فهرس mp3quran من واجهته عند توفر الشبكة.
    ========================================================= */
 
 window.SURAH_NAMES = [
@@ -20,10 +21,24 @@ window.SURAH_NAMES = [
 ];
 
 window.getSurahUrl = function(reciter, surahNum) {
-  const s3 = String(surahNum).padStart(3, '0');
-  if (reciter.mp3base)
-    return `${reciter.mp3base}${s3}.mp3`;
-  return reciter.pageUrl || 'https://mp3quran.net/';
+  const number = Number(surahNum);
+  if (!reciter || !Number.isInteger(number) || number < 1 || number > 114) return 'https://mp3quran.net/';
+  const padded = String(number).padStart(3, '0');
+  if (reciter.source === 'islamic-network' && /^ar\.[a-z0-9-]+$/.test(reciter.edition || '')) {
+    return 'https://cdn.islamic.network/quran/audio-surah/128/' + reciter.edition + '/' + number + '.mp3';
+  }
+  if (reciter.source === 'quranicaudio' && typeof reciter.qaPath === 'string' && /^[a-z0-9][a-z0-9_./-]*\/$/.test(reciter.qaPath) && !reciter.qaPath.includes('..')) {
+    return 'https://download.quranicaudio.com/quran/' + reciter.qaPath + padded + '.mp3';
+  }
+  if (reciter.mp3base) {
+    try {
+      const base = new URL(reciter.mp3base);
+      if (base.protocol === 'https:' && base.hostname.endsWith('.mp3quran.net') && !base.search && !base.hash) {
+        return base.href.replace(/\/$/, '') + '/' + padded + '.mp3';
+      }
+    } catch (error) {}
+  }
+  return 'https://mp3quran.net/';
 };
 
 window.RECITERS = [
@@ -328,14 +343,11 @@ window.RECITERS = [
 })();
 window.CURATED_RECITERS = window.RECITERS.map(function (reader) { return Object.assign({}, reader); });
 function reciterIdentity(name) {
-  return String(name || '').split(' — ')[0].replace(/\([^)]*\)/g, '').normalize('NFKD')
-    .replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
-    .replace(/[\sـ\-]/g, '');
-}
-function reciterServerPath(base) {
-  try { return new URL(base).pathname.replace(/\/+$/, ''); } catch (error) { return ''; }
+  if (window.reciterTokens) return window.reciterTokens(name).join('');
+  return String(name || '').split(' — ')[0].replace(/\([^)]*\)/g, '').replace(/[\sـ\-]/g, '');
 }
 const RECITER_CACHE_KEY = 'reciter-provider-catalog-v1';
+const RECITER_SNAPSHOT_URL = 'assets/data/reciters-snapshot.json';
 const RECITER_CACHE_FRESH_MS = 24 * 60 * 60 * 1000;
 const RECITER_CACHE_MAX_MS = 7 * RECITER_CACHE_FRESH_MS;
 function readReciterCache() {
@@ -347,102 +359,181 @@ function readReciterCache() {
   return null;
 }
 window.RECITERS_STATUS = 'loading';
+
+function readerDisplayName(name) {
+  return String(name || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function surahList(value) {
+  var surahs = Array.from(new Set(String(value || '').split(',').map(Number).filter(function (n) {
+    return Number.isInteger(n) && n >= 1 && n <= 114;
+  }))).sort(function (a, b) { return a - b; });
+  if (!surahs.length) return [];
+  return surahs.length === 114 ? null : surahs;
+}
+window.mapMp3Reciters = function (payload) {
+  var catalog = [];
+  var seen = new Set();
+  if (!payload || !Array.isArray(payload.reciters)) return catalog;
+  payload.reciters.forEach(function (reader) {
+    if (!reader || !reader.id || typeof reader.name !== 'string' || !Array.isArray(reader.moshaf)) return;
+    reader.moshaf.forEach(function (moshaf) {
+      var server;
+      try { server = new URL(moshaf.server); } catch (error) { return; }
+      if (server.protocol !== 'https:' || !server.hostname.endsWith('.mp3quran.net') || server.search || server.hash) return;
+      var base = server.href.replace(/\/$/, '') + '/';
+      if (seen.has(base)) return;
+      var surahs = surahList(moshaf.surah_list);
+      if (surahs && !surahs.length) return;
+      seen.add(base);
+      var name = readerDisplayName(reader.name);
+      var narration = String(moshaf.name || 'تلاوة');
+      var entry = {
+        id: 'mp3-' + reader.id + '-' + moshaf.id,
+        providerId: 'mp3quran:' + reader.id,
+        source: 'mp3quran',
+        mp3ReciterId: reader.id,
+        mp3MoshafId: moshaf.id,
+        readerName: name,
+        narration: narration,
+        name: name + ' — ' + narration,
+        mp3base: base,
+        flag: '🎙️',
+        category: 'unclassified',
+        categoryLabel: 'غير مصنف'
+      };
+      if (surahs) entry.surahs = surahs;
+      catalog.push(entry);
+    });
+  });
+  return catalog;
+};
+function curatedMatch(name) {
+  var matches = (window.CURATED_RECITERS || []).filter(function (entry) {
+    return window.sameReciter && window.sameReciter(entry.name, name);
+  });
+  if (!matches.length || !matches.every(function (entry) { return window.sameReciter(entry.name, matches[0].name); })) return null;
+  return matches.slice().sort(function (a, b) {
+    var score = function (entry) { return (entry.photo ? 2 : 0) + (entry.category && entry.category !== 'unclassified' ? 1 : 0); };
+    return score(b) - score(a);
+  })[0];
+}
+function decorateEntry(entry) {
+  var meta = curatedMatch(entry.readerName || entry.name);
+  if (!meta) return entry;
+  var next = Object.assign({}, entry);
+  if (meta.photo) next.photo = meta.photo;
+  if (meta.flag) next.flag = meta.flag;
+  if (meta.category) next.category = meta.category;
+  if (meta.categoryLabel) next.categoryLabel = meta.categoryLabel;
+  return next;
+}
+function matchingProviderIds(name, entries) {
+  var seen = {};
+  var hits = [];
+  entries.forEach(function (entry) {
+    if (!window.sameReciter || seen[entry.providerId] || !window.sameReciter(entry.readerName || entry.name, name)) return;
+    seen[entry.providerId] = 1;
+    hits.push(entry.providerId);
+  });
+  return hits;
+}
+window.mergeReciterCatalog = function (snapshotEntries, liveEntries) {
+  var merged = (snapshotEntries || []).map(function (entry) { return Object.assign({}, entry); });
+  var byMoshaf = new Map();
+  merged.forEach(function (entry) {
+    if (entry.source === 'mp3quran' && entry.mp3ReciterId && entry.mp3MoshafId) byMoshaf.set(entry.mp3ReciterId + ':' + entry.mp3MoshafId, entry);
+  });
+  (liveEntries || []).forEach(function (entry) {
+    var existing = byMoshaf.get(entry.mp3ReciterId + ':' + entry.mp3MoshafId);
+    if (existing) {
+      existing.mp3base = entry.mp3base;
+      if (entry.surahs) existing.surahs = entry.surahs.slice();
+      else delete existing.surahs;
+      existing.narration = entry.narration;
+      existing.name = (existing.readerName || entry.readerName) + ' — ' + entry.narration;
+      return;
+    }
+    var added = Object.assign({}, entry);
+    merged.push(added);
+    byMoshaf.set(entry.mp3ReciterId + ':' + entry.mp3MoshafId, added);
+  });
+  var mp3Entries = merged.filter(function (entry) { return entry.source === 'mp3quran'; });
+  return merged.filter(function (entry) {
+    return entry.source === 'mp3quran' || matchingProviderIds(entry.readerName || entry.name, mp3Entries).length !== 1;
+  });
+};
+function publishReciters(list, status, updatedAt) {
+  var decorated = list.map(decorateEntry);
+  decorated.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
+  window.RECITERS.splice(0, window.RECITERS.length, ...decorated);
+  window.RECITERS_STATUS = status;
+  window.RECITERS_UPDATED_AT = updatedAt;
+  document.dispatchEvent(new Event('reciters:updated'));
+}
 window.loadAllReciters = async function (forceRefresh = false) {
   if (window.RECITERS_REQUEST) return window.RECITERS_REQUEST;
   window.RECITERS_STATUS = 'loading';
   window.RECITERS_REQUEST = (async function () {
-    await Promise.resolve();
+    var snapshot = null;
+    var snapshotFailed = false;
+    var live = null;
+    var liveFailed = false;
+    function emit() {
+      if (snapshot && live) publishReciters(window.mergeReciterCatalog(snapshot.entries, live.entries), live.status, live.updatedAt);
+      else if (snapshot) publishReciters(snapshot.entries, 'snapshot', Date.parse(snapshot.verifiedOn) || Date.now());
+      else if (live && snapshotFailed) publishReciters(live.entries, live.status, live.updatedAt);
+      else if (snapshotFailed && liveFailed) {
+        window.RECITERS_STATUS = 'fallback';
+        document.dispatchEvent(new Event('reciters:updated'));
+      }
+    }
+    var snapshotTask = fetch(RECITER_SNAPSHOT_URL).then(function (response) {
+      if (!response.ok) throw new Error('snapshot');
+      return response.json();
+    }).then(function (payload) {
+      var ids = new Set((payload && payload.entries || []).map(function (entry) { return entry && entry.providerId; }));
+      if (!payload || payload.version !== 1 || ids.size < 300) throw new Error('snapshot');
+      snapshot = payload;
+    }).catch(function () { snapshotFailed = true; }).then(emit);
     var controller = new AbortController();
     var timer = setTimeout(function () { controller.abort(); }, 15000);
-    try {
-      var cached = readReciterCache();
-      var payload, fromCache = false, staleCache = false;
-      if (!forceRefresh && cached && Date.now() - cached.savedAt < RECITER_CACHE_FRESH_MS) {
-        payload = cached.payload;
-        fromCache = true;
-      } else {
-        try {
-          var response = await fetch('https://www.mp3quran.net/api/v3/reciters?language=ar', { signal: controller.signal, cache: 'no-store' });
-          if (!response.ok) throw new Error('Reciter catalog HTTP ' + response.status);
-          payload = await response.json();
-        } catch (error) {
-          if (!cached) throw error;
+    var liveTask = (async function () {
+      try {
+        var cached = readReciterCache();
+        var payload, fromCache = false, staleCache = false;
+        if (!forceRefresh && cached && Date.now() - cached.savedAt < RECITER_CACHE_FRESH_MS) {
           payload = cached.payload;
           fromCache = true;
-          staleCache = true;
+        } else {
+          try {
+            var response = await fetch('https://www.mp3quran.net/api/v3/reciters?language=ar', { signal: controller.signal, cache: 'no-store' });
+            if (!response.ok) throw new Error('Reciter catalog HTTP ' + response.status);
+            payload = await response.json();
+          } catch (error) {
+            if (!cached) throw error;
+            payload = cached.payload;
+            fromCache = true;
+            staleCache = true;
+          }
         }
-      }
-      if (!Array.isArray(payload.reciters)) throw new Error('Invalid reciter catalog');
-      var previous = window.CURATED_RECITERS;
-      var names = new Map();
-      previous.forEach(function (reader) { names.set(reciterIdentity(reader.name), reader); });
-      var metadataByProvider = new Map();
-      payload.reciters.forEach(function (reader) {
-        if (!reader || !Array.isArray(reader.moshaf)) return;
-        var metadata = names.get(reciterIdentity(reader.name));
-        if (!metadata) {
-          metadata = previous.find(function (entry) {
-            return reader.moshaf.some(function (recording) {
-              return reciterServerPath(entry.mp3base) && reciterServerPath(entry.mp3base) === reciterServerPath(recording.server);
-            });
-          });
+        var entries = window.mapMp3Reciters(payload);
+        if (!entries.length) throw new Error('Empty reciter catalog');
+        live = {
+          entries: entries,
+          status: fromCache ? (staleCache ? 'cached-stale' : 'cached') : 'ready',
+          updatedAt: fromCache ? cached.savedAt : Date.now()
+        };
+        if (!fromCache) {
+          try { localStorage.setItem(RECITER_CACHE_KEY, JSON.stringify({ version: 1, savedAt: live.updatedAt, payload: payload })); } catch (error) {}
         }
-        if (metadata) metadataByProvider.set(String(reader.id), metadata);
-      });
-      var catalog = [];
-      var seen = new Set();
-      payload.reciters.forEach(function (reader) {
-        if (!reader || !reader.id || typeof reader.name !== 'string' || !Array.isArray(reader.moshaf)) return;
-        reader.moshaf.forEach(function (mushaf) {
-          var server;
-          try { server = new URL(mushaf.server); } catch (error) { return; }
-          if (server.protocol !== 'https:' || !server.hostname.endsWith('.mp3quran.net') || server.search || server.hash) return;
-          var base = server.href.replace(/\/$/, '') + '/';
-          var surahs = String(mushaf.surah_list || '').split(',').map(Number).filter(function (n) { return Number.isInteger(n) && n >= 1 && n <= 114; });
-          surahs = Array.from(new Set(surahs)).sort(function (a, b) { return a - b; });
-          if (!surahs.length || seen.has(base)) return;
-          seen.add(base);
-          var old = previous.find(function (r) { return r.mp3base === base; });
-          var metadata = metadataByProvider.get(String(reader.id));
-          var narration = String(mushaf.name || 'تلاوة');
-          catalog.push({
-            id: old ? old.id : 'mp3-' + reader.id + '-' + mushaf.id,
-            providerId: String(reader.id), readerName: reader.name,
-            name: reader.name + ' — ' + narration,
-            narration: narration, surahs: surahs, mp3base: base,
-            flag: metadata ? metadata.flag : '🎙️',
-            category: metadata ? metadata.category : 'unclassified',
-            categoryLabel: metadata ? metadata.categoryLabel : 'غير مصنف'
-          });
-        });
-      });
-      if (!catalog.length) throw new Error('Empty reciter catalog');
-      // Preserve curated choices by ID, including named variants sharing a stream.
-      previous.forEach(function (reader) {
-        if (catalog.some(function (entry) { return String(entry.id) === String(reader.id); })) return;
-        var existingReader = catalog.find(function (entry) {
-          return reciterIdentity(entry.readerName || entry.name) === reciterIdentity(reader.name) ||
-            entry.mp3base === reader.mp3base;
-        });
-        var retained = Object.assign({}, reader);
-        retained.providerId = existingReader ? existingReader.providerId : 'curated-' + reciterIdentity(reader.name);
-        if (existingReader && existingReader.mp3base === reader.mp3base) retained.surahs = existingReader.surahs;
-        catalog.push(retained);
-      });
-      catalog.sort(function (a, b) { return a.name.localeCompare(b.name, 'ar'); });
-      window.RECITERS.splice(0, window.RECITERS.length, ...catalog);
-      window.RECITERS_UPDATED_AT = fromCache ? cached.savedAt : Date.now();
-      window.RECITERS_STATUS = fromCache ? (staleCache ? 'cached-stale' : 'cached') : 'ready';
-      if (!fromCache) {
-        try { localStorage.setItem(RECITER_CACHE_KEY, JSON.stringify({ version: 1, savedAt: window.RECITERS_UPDATED_AT, payload: payload })); } catch (error) {}
+      } catch (error) {
+        liveFailed = true;
+      } finally {
+        clearTimeout(timer);
       }
-    } catch (error) {
-      window.RECITERS_STATUS = 'fallback';
-    } finally {
-      clearTimeout(timer);
-      window.RECITERS_REQUEST = null;
-      document.dispatchEvent(new Event('reciters:updated'));
-    }
+    })().then(emit);
+    await Promise.all([snapshotTask, liveTask]);
+    window.RECITERS_REQUEST = null;
     return window.RECITERS;
   })();
   return window.RECITERS_REQUEST;
@@ -450,4 +541,4 @@ window.loadAllReciters = async function (forceRefresh = false) {
 window.hasReciterSurah = function (reader, number) {
   return !!reader && (!Array.isArray(reader.surahs) || reader.surahs.includes(Number(number)));
 };
-document.addEventListener('DOMContentLoaded', function () { window.loadAllReciters(); });
+if (window.RECITERS_AUTOLOAD !== false) window.loadAllReciters();
