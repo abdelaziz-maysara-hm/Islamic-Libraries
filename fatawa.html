@@ -30,6 +30,10 @@
 .fatwa-topics h2{font-size:16px;}
 .fatwa-topics ul{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;margin:6px 0 0;padding:0;}
 .fatwa-topics a{display:inline-block;padding:6px 0;text-decoration:underline;}
+.fatwa-sections{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;}
+.fatwa-sections a{display:inline-flex;gap:6px;align-items:center;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:13px;font-weight:700;text-decoration:none;}
+.fatwa-sections a[aria-current="true"]{background:var(--teal-deep);color:var(--on-teal);border-color:var(--teal-deep);}
+.fatwa-answer{white-space:pre-wrap;}
 @media (scripting:none){.fatwa-toolbar,#fatwaCatFilter,#fatwaStaticSection{display:none;}}
 @media (max-width:900px){
   .nav-links, header .search-box, .header-inner > nav, .header-inner .nav, .nav-dropdown { display:none !important; }
@@ -64,12 +68,12 @@
       <div class="nav-drop">
       <a href="fatawa.html" class="active">الفتاوى ▾</a>
       <div class="nav-drop-menu">
-        <a href="fatawa.html#sec-taharah">الطهارة</a>
-        <a href="fatawa.html#sec-ibadat">الصلاة والعبادات</a>
-        <a href="fatawa.html#sec-muamalat">المعاملات</a>
-        <a href="fatawa.html#sec-usra">الأسرة والزواج</a>
-        <a href="fatawa.html#sec-adab">الآداب العامة</a>
-        <a href="fatawa.html#sec-asriya">قضايا معاصرة</a>
+        <a href="fatawa.html#sec-taharah">الطهارة <span data-sec-count="sec-taharah"></span></a>
+        <a href="fatawa.html#sec-ibadat">الصلاة والعبادات <span data-sec-count="sec-ibadat"></span></a>
+        <a href="fatawa.html#sec-muamalat">المعاملات <span data-sec-count="sec-muamalat"></span></a>
+        <a href="fatawa.html#sec-usra">الأسرة والزواج <span data-sec-count="sec-usra"></span></a>
+        <a href="fatawa.html#sec-adab">الآداب العامة <span data-sec-count="sec-adab"></span></a>
+        <a href="fatawa.html#sec-asriya">قضايا معاصرة <span data-sec-count="sec-asriya"></span></a>
       </div>
     </div>
       <a href="tools.html">أدوات</a>
@@ -110,8 +114,8 @@
 <section class="hero" style="padding-bottom:10px;">
   <div class="wrap">
     <span class="eyebrow">الفتاوى</span>
-    <h1>259 فتوى مصنفة ومنسوبة إلى مصادرها</h1>
-    <p>ملخصات مرتبة للأسئلة الشائعة، مع إظهار اسم المصدر للرجوع إليه.</p>
+    <h1>741 فتوى مصنفة ومنسوبة إلى مصادرها</h1>
+    <p>فتاوى منسوبة إلى مصادرها. نصوص إسلام هاوس تُعرض كما نُشرت، مع اسم العالم ورابط الصفحة الأصلية، وإلى جانبها الملخصات السابقة.</p>
     <div class="fatwa-trust-note" role="note">
       <strong>تنبيه:</strong> المكتبة تنظّم محتوى منسوبًا إلى مصادره وليست جهة إفتاء. يجري تدقيق الروابط العميقة يدويًا قبل إظهارها؛ وللمسائل الشخصية والنوازل يُرجى الرجوع إلى جهة إفتاء رسمية أو عالم موثوق.
     </div>
@@ -127,6 +131,14 @@
       <span id="fatwaCount" role="status" aria-live="polite"></span>
     </div>
     <div class="fatwa-chips" id="fatwaCatFilter" role="group"></div>
+    <nav class="fatwa-sections" id="fatwaSections" aria-label="أقسام الفتاوى">
+      <a id="sec-taharah" data-section="sec-taharah" href="#sec-taharah">الطهارة <span data-sec-count="sec-taharah"></span></a>
+      <a id="sec-ibadat" data-section="sec-ibadat" href="#sec-ibadat">الصلاة والعبادات <span data-sec-count="sec-ibadat"></span></a>
+      <a id="sec-muamalat" data-section="sec-muamalat" href="#sec-muamalat">المعاملات <span data-sec-count="sec-muamalat"></span></a>
+      <a id="sec-usra" data-section="sec-usra" href="#sec-usra">الأسرة والزواج <span data-sec-count="sec-usra"></span></a>
+      <a id="sec-adab" data-section="sec-adab" href="#sec-adab">الآداب العامة <span data-sec-count="sec-adab"></span></a>
+      <a id="sec-asriya" data-section="sec-asriya" href="#sec-asriya">قضايا معاصرة <span data-sec-count="sec-asriya"></span></a>
+    </nav>
     <noscript><p>البحث والتصفية يحتاجان إلى JavaScript. اختر موضوعًا من القائمة بالأسفل لتصفّح صفحته.</p></noscript>
     <nav class="fatwa-topics" aria-labelledby="fatwa-topics-heading">
       <h2 id="fatwa-topics-heading">تصفّح صفحات الفتاوى حسب الموضوع</h2>
@@ -214,8 +226,8 @@
 <script src="assets/js/search-data.js"></script>
 <script src="assets/js/topics.js"></script>
 <script src="assets/js/fatawa-data.js"></script>
-<script src="assets/js/main.js?v=20261209"></script>
-<script src="assets/js/fatawa-page.js?v=20261209"></script>
+<script src="assets/js/main.js?v=20261212"></script>
+<script src="assets/js/fatawa-page.js?v=20261212"></script>
 <script data-goatcounter="https://princezizo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

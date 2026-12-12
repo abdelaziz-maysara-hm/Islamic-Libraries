@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "source": "https://islamhouse.com",
+  "api": "https://api3.islamhouse.com/v3",
+  "language": "ar",
+  "licenseNote": "IslamHouse republishing policy: original text preserved, source and author cited.",
+  "generatedOn": "2026-12-12",
+  "count": 482,
+  "chunks": [
+    "chunk-001.json",
+    "chunk-002.json",
+    "chunk-003.json",
+    "chunk-004.json",
+    "chunk-005.json",
+    "chunk-006.json",
+    "chunk-007.json"
+  ]
+}

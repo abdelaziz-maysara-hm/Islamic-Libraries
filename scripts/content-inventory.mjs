@@ -1,10 +1,10 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import vm from 'node:vm';
+import { loadFatwaCatalog } from './fatwa-catalog.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const jsRoot = join(root, 'assets', 'js');
-const naturalSort = new Intl.Collator('en', { numeric: true }).compare;
 
 function fail(message) {
   throw new Error(message);
@@ -26,13 +26,9 @@ function duplicates(values) {
   return [...repeated];
 }
 
-const dataFiles = readdirSync(jsRoot);
-const fatwaFiles = dataFiles
-  .filter((file) => file === 'fatawa-data.js' || /^fatawa-(?:expand-old|extra)\d*\.js$/.test(file))
-  .sort(naturalSort);
-const fatwaWindow = runBrowserDataFiles(fatwaFiles);
-const fatwas = fatwaWindow.FATAWA_DATA || [];
-const categories = new Set((fatwaWindow.FATAWA_CATEGORIES || []).map((category) => category.id));
+const catalog = loadFatwaCatalog(root);
+const fatwas = catalog.fatwas;
+const categories = catalog.categories;
 
 if (!fatwas.length) fail('No fatwas were loaded');
 const duplicateFatwaIds = duplicates(fatwas.map((fatwa) => String(fatwa.id)));
@@ -49,7 +45,25 @@ for (const fatwa of fatwas) {
   } catch {
     fail(`Fatwa ${fatwa.id} has an invalid source URL`);
   }
+  if (fatwa.cat && fatwa.cat !== fatwa.category) fail(`Fatwa ${fatwa.id} cat does not match category`);
+  if (String(fatwa.sourceUrl).startsWith('https://islamhouse.com/')) {
+    if (!Array.isArray(fatwa.tags) || !fatwa.tags.length) fail(`Fatwa ${fatwa.id} is missing tags`);
+    if (!/[\u0600-\u06FF]/.test(fatwa.q) || !/[\u0600-\u06FF]/.test(fatwa.a)) fail(`Fatwa ${fatwa.id} is not Arabic text`);
+    if (fatwa.q.includes('\uFFFD') || fatwa.a.includes('\uFFFD')) fail(`Fatwa ${fatwa.id} has broken text`);
+    if (fatwa.a.length < 40) fail(`Fatwa ${fatwa.id} answer is too short`);
+    const sourceKey = fatwa.tags.find((tag) => String(tag).startsWith('islamhouse:'));
+    if (!sourceKey) fail(`Fatwa ${fatwa.id} is missing its IslamHouse id`);
+    const sourceId = sourceKey.slice('islamhouse:'.length);
+    if (fatwa.sourceUrl !== `https://islamhouse.com/ar/fatwa/${sourceId}`) {
+      fail(`Fatwa ${fatwa.id} source URL does not match ${sourceKey}`);
+    }
+  }
 }
+const islamhouseUrls = fatwas
+  .map((fatwa) => fatwa.sourceUrl)
+  .filter((url) => String(url).startsWith('https://islamhouse.com/'));
+const duplicateIslamhouseUrls = duplicates(islamhouseUrls);
+if (duplicateIslamhouseUrls.length) fail(`Duplicate IslamHouse URLs: ${duplicateIslamhouseUrls.join(', ')}`);
 
 const homeSource = readFileSync(join(root, 'index.html'), 'utf8');
 const advertisedFatwaCount = Number(homeSource.match(/<span class="count">(\d+)\+ فتوى<\/span>/)?.[1]);
