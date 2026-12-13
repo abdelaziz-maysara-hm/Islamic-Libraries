@@ -104,3 +104,18 @@ test('app search lands on unique cards; category queries keep a section destinat
     assert.equal(ids.filter((id) => id === fragment).length, 1, entry.url);
   }
 });
+
+test('the four reviewed articles are linked in the static index and found by their Arabic topics', () => {
+  const home = open();
+  const index = readFileSync(new URL('../articles.html', import.meta.url), 'utf8');
+  for (const [query, slug] of [
+    ['تفسير سورة العصر', 'surah-103-al-asr'],
+    ['تفسير سورة الكوثر', 'surah-108-al-kawthar'],
+    ['تفسير سورة النصر', 'surah-110-an-nasr'],
+    ['الدين النصيحة', 'ha-al-din-al-nasihah'],
+  ]) {
+    const url = 'articles/' + slug + '.html';
+    assert.ok(home.type(query).some((result) => result.url === url), query);
+    assert.ok(index.includes('href="' + url + '" class="cat-card"'), url);
+  }
+});
