@@ -201,11 +201,12 @@
 
       <div class="field">
         <label for="zkNisabMode">اعتماد النصاب على</label>
-        <select id="zkNisabMode">
+        <select id="zkNisabMode" aria-describedby="zkNisabHint">
           <option value="silver" selected>نصاب الفضة (595 جرام) — الأحوط</option>
-          <option value="gold">نصاب الذهب (85 جرام)</option>
+          <option value="gold">نصاب الذهب (85 جرامًا من عيار 24)</option>
         </select>
       </div>
+      <p class="hint" id="zkNisabHint">خيار الذهب في الحاسبة يحسب النصاب بسعر جرام عيار 24 المدخل أعلاه. عيار الذهب الذي تملكه حقل منفصل. لا تطبّق الحاسبة نصاب عيار 21 تلقائيًا؛ راجع <a href="https://www.dar-alifta.org/ar/Fatwa/Details/21692">بيان دار الإفتاء المصرية عن عيار 21</a> إذا كنت تتبع هذا التقدير.</p>
 
       <button type="button" class="btn-calc" id="zkCalcBtn">احسب الزكاة</button>
 
