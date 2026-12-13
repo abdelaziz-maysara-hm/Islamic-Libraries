@@ -24,6 +24,16 @@ function assert(condition, message) {
   if (!condition) fail(message);
 }
 
+// Source-only references are separate from the existing fatwa dataset and work without scripts.
+const fatwaHtml = readFileSync(join(root, 'fatawa.html'), 'utf8');
+const audioReferences = fatwaHtml.match(/<section\b[^>]+aria-labelledby="fatwa-external-audio-heading"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+assert(audioReferences, 'fatawa.html: missing external audio section');
+assert(audioReferences.includes('روابط خارجية للاستماع على موقع المصدر'), 'fatawa.html: external audio links must be identified');
+const expectedExternalAudio = ['2812585', '460202', '572865'];
+const externalLinks = [...audioReferences.matchAll(/<a href="https:\/\/islamhouse\.com\/ar\/fatwa\/(\d+)" rel="external">[^<]+<\/a>/g)];
+assert(externalLinks.map((match) => match[1]).join(',') === expectedExternalAudio.join(','), 'fatawa.html: unverified or missing external audio links');
+assert(!/<(?:audio|video|iframe|script|embed|object)\b/i.test(audioReferences), 'fatawa.html: external audio section must not embed or fetch content');
+
 function collectTypedNodes(node, type, found = []) {
   if (!node || typeof node !== 'object') return found;
   if (Array.isArray(node)) {
