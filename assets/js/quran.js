@@ -1,8 +1,8 @@
 /* ============================================================
    وحدة القرآن الكريم
    - النص والتفسير: Al Quran Cloud API (مجاني، بدون مفتاح) — https://api.alquran.cloud/v1
-   - التلاوة الصوتية: بيانات القراء من mp3quran.net (assets/js/reciters-data.js) —
-     مصدر مستقل تمامًا عن Al Quran Cloud، فمش متأثر بمشاكل الحظر بتاعته.
+   - التلاوة الصوتية: فهرس محفوظ في assets/data/reciters-snapshot.json مع تحديث من mp3quran.net
+     (assets/js/reciters-data.js). الصوت مستقل عن نص Al Quran Cloud.
    بدون Backend: كل الطلبات بتتنادى مباشرة من متصفح المستخدم.
    ============================================================ */
 
@@ -15,9 +15,7 @@ const EDITION_TAFSIR = "ar.muyassar";
    بنفس حظر الـ IPs. بيتفعّل تلقائيًا لو المصدر الأساسي فشل. */
 const FALLBACK_API = "https://quranapi.pages.dev/api";
 
-/* التلاوة الصوتية: بتستخدم بيانات القراء (assets/js/reciters-data.js)
-   المصدر: mp3quran.net — مستقل تمامًا عن api.alquran.cloud، فمش متأثر
-   بمشاكل الحظر بتاعته. */
+/* التلاوة الصوتية: الفهرس المحفوظ ثم تحديث mp3quran. الصوت مستقل عن api.alquran.cloud. */
 const RECITER_PREF_KEY = "quran_reciter_id";
 
 let SURAH_LIST_CACHE = null;

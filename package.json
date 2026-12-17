@@ -8,7 +8,6 @@
     "generate:book-pages": "node scripts/generate-book-pages.mjs",
     "inventory": "node scripts/content-inventory.mjs",
     "validate": "node scripts/validate.mjs",
-    "ingest:books": "node scripts/ingest-verified-books.mjs",
     "generate:sitemap": "node scripts/generate-sitemap.mjs"
   },
   "engines": {

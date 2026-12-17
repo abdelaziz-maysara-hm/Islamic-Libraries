@@ -1,6 +1,3 @@
-# local verification cache for scripts/ingest-verified-books.mjs
-scripts/.cache/
-
 # wrangler files
 .wrangler
 .dev.vars*
