@@ -510,6 +510,20 @@
           </section>
         </div>
       </details>
+      <details class="book-directory" id="waqfeya-catalog">
+        <summary>المزيد من عناوين المكتبة الوقفية (4722 رابطًا خارجيًا)</summary>
+        <p>قائمة منفصلة عن بحث المكتبة المحلي. اختر تصنيفًا لتصفح عناوينه والانتقال إلى بطاقات الكتب على موقع المصدر. لا نستضيف نصوص الكتب.</p>
+        <noscript><p>القائمة الموسعة تحتاج JavaScript. تبقى قائمة الـ50 عنوانًا أعلاه متاحة، أو تصفّح <a href="https://waqfeya.net/">المكتبة الوقفية مباشرة</a>.</p></noscript>
+        <div id="waqfeya-controls" hidden>
+          <label for="waqfeya-category">التصنيف</label>
+          <select class="books-sort" id="waqfeya-category"><option value="">اختر تصنيفًا</option><option value="adhkar">الأذكار (169)</option><option value="aqeedah">العقيدة (627)</option><option value="fiqh">الفقه (632)</option><option value="hadith">الحديث (615)</option><option value="lugha">اللغة العربية (407)</option><option value="seerah">السيرة (616)</option><option value="siasa">السياسة الشرعية (229)</option><option value="tafsir">التفسير (618)</option><option value="tasawwuf">التزكية (405)</option><option value="usul">أصول الفقه (404)</option></select>
+          <p id="waqfeya-status" role="status"></p>
+          <ul id="waqfeya-results"></ul>
+          <button class="books-reset" id="waqfeya-prev" type="button" hidden>السابق</button>
+          <button class="books-reset" id="waqfeya-next" type="button" hidden>التالي</button>
+          <button class="books-reset" id="waqfeya-retry" type="button" hidden>أعد المحاولة</button>
+        </div>
+      </details>
     </div>
   </section>
 </main>
@@ -853,5 +867,6 @@
 })();
 </script>
 <script data-goatcounter="https://princezizo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script defer src="assets/js/waqfeya-catalog.js"></script>
 </body>
 </html>
