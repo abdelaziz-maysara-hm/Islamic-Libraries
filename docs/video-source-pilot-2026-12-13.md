@@ -10,3 +10,14 @@ A small, independently verified selection from the proposed catalog in PR #68. T
 | [تلاوة سورة الكهف](https://www.youtube.com/watch?v=_et9Rsa3wEc) | [القناة الرسمية للشيخ محمد صديق المنشاوي](https://www.youtube.com/@ElMenshawiOfficial) |
 
 On 13 December all four exact watch URLs returned matching video title and channel from YouTube's oEmbed endpoint. This verifies attribution and discoverability, not ongoing playback or every record in #68. No new video is playable on-site automatically. In later batches, retain distinct labelled source links and verify each exact video and uploader; don't infer a video's topic from uploader or use the search-videos result alone.
+
+## دفعة تكميلية · 17 ديسمبر 2026
+
+أُضيفت إلى نفس القائمة أربعة روابط خارجية تحقّقنا من عنوان كل واحد واسم الناشر في YouTube oEmbed، دون إضافة مشغّل أو صفحة:
+
+- [حكم الشك في انتقاض الوضوء](https://www.youtube.com/watch?v=07F1elipTQY)، القناة الرسمية لموقع الشيخ ابن باز.
+- [شرح رياض الصالحين: الإخلاص وإحضار النية](https://www.youtube.com/watch?v=5dwzLXfedEE)، قناة الإمام الشهيد البوطي.
+- [فقه السيرة النبوية: صلح الحديبية (1)](https://www.youtube.com/watch?v=MCbCBxf547Q)، قناة الإمام الشهيد البوطي.
+- [تفسير سورة الإخلاص](https://www.youtube.com/watch?v=ZesfjMktlqg)، القناة الرسمية للشيخ الشعراوي.
+
+الطلب #68 يحتوي مكررات وعناوين لا تطابق تصنيفها. لا تعني هذه الدفعة اعتماد فهرس الـ5000 أو التحقق من التشغيل المستقبلي.
