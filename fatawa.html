@@ -24,6 +24,13 @@
 <style>
 .fatwa-trust-note{max-width:760px;margin:18px auto 0;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--teal-soft);color:var(--text);font-size:13.5px;line-height:1.9;text-align:right;}
 .fatwa-trust-note strong{color:var(--teal-deep);}
+.faq-q{scroll-margin-block-start:7rem;}
+.faq-q:focus-visible{outline:2px solid currentColor;outline-offset:-3px;}
+.fatwa-topics{margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);}
+.fatwa-topics h2{font-size:16px;}
+.fatwa-topics ul{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;margin:6px 0 0;padding:0;}
+.fatwa-topics a{display:inline-block;padding:6px 0;text-decoration:underline;}
+@media (scripting:none){.fatwa-toolbar,#fatwaCatFilter,#fatwaStaticSection{display:none;}}
 @media (max-width:900px){
   .nav-links, header .search-box, .header-inner > nav, .header-inner .nav, .nav-dropdown { display:none !important; }
   .menu-btn { display:block !important; }
@@ -43,6 +50,7 @@
   "isPartOf": { "@id": "https://islamiclibraries.com/#website" }
 }
 </script>
+<noscript><style>.fatwa-toolbar, #fatwaCatFilter, #fatwaDynamicSection, #fatwaStaticSection { display: none; }</style></noscript>
 </head>
 <body>
 <header>
@@ -119,6 +127,17 @@
       <span id="fatwaCount" role="status" aria-live="polite"></span>
     </div>
     <div class="fatwa-chips" id="fatwaCatFilter" role="group"></div>
+    <noscript><p>البحث والتصفية يحتاجان إلى JavaScript. اختر موضوعًا من القائمة بالأسفل لتصفّح صفحته.</p></noscript>
+    <nav class="fatwa-topics" aria-labelledby="fatwa-topics-heading">
+      <h2 id="fatwa-topics-heading">تصفّح صفحات الفتاوى حسب الموضوع</h2>
+      <ul>
+        <li><a href="fatawa/ibadat.html">الصلاة والصيام والزكاة والحج</a></li>
+        <li><a href="fatawa/muamalat.html">البيع والشراء والمعاملات المالية</a></li>
+        <li><a href="fatawa/usra.html">الزواج والطلاق والحقوق الزوجية</a></li>
+        <li><a href="fatawa/adab.html">الآداب العامة</a></li>
+        <li><a href="fatawa/asriya.html">القضايا المعاصرة</a></li>
+      </ul>
+    </nav>
   </div>
 </section>
 
@@ -137,6 +156,15 @@
 
 <section style="padding:40px 0;">
   <div class="wrap">
+    <section class="fatwa-topics" aria-labelledby="fatwa-external-audio-heading">
+      <h2 id="fatwa-external-audio-heading">فتاوى صوتية مختارة على إسلام هاوس</h2>
+      <p>روابط خارجية للاستماع على موقع المصدر. لا تُستضاف التسجيلات أو نصوصها هنا، وهذه الاختيارات منفصلة عن نتائج الفهرس.</p>
+      <ul>
+        <li><a href="https://islamhouse.com/ar/fatwa/2812585" rel="external">حكم إقامة جماعة ثانية بعد انتهاء الجماعة الأولى في المسجد</a> (عبد العزيز بن باز)</li>
+        <li><a href="https://islamhouse.com/ar/fatwa/460202" rel="external">طرق الابتعاد عن الغيبة</a> (محمد بن محمد المختار الشنقيطي)</li>
+        <li><a href="https://islamhouse.com/ar/fatwa/572865" rel="external">كيفية بر الوالدين بعد وفاتهما</a> (محمد بن محمد المختار الشنقيطي)</li>
+      </ul>
+    </section>
     <div class="fatwa-sites">
       <h2 style="text-align:center;margin-bottom:20px;">جهات ومواقع للرجوع إلى المصدر</h2>
       <div class="fatwa-sites-grid">
@@ -183,6 +211,7 @@
         <a href="articles.html">المقالات</a>
         <a href="about.html">عن الموقع</a>
         <a href="privacy.html">سياسة الخصوصية</a>
+        <a href="terms.html">شروط الاستخدام</a>
         <a href="contact.html">تواصل معنا</a>
       </div>
     </div>
@@ -194,8 +223,8 @@
 <script src="assets/js/search-data.js"></script>
 <script src="assets/js/topics.js"></script>
 <script src="assets/js/fatawa-data.js"></script>
-<script src="assets/js/main.js"></script>
-<script src="assets/js/fatawa-page.js?v=20261119"></script>
+<script src="assets/js/main.js?v=20261209"></script>
+<script src="assets/js/fatawa-page.js?v=20261209"></script>
 <script data-goatcounter="https://princezizo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

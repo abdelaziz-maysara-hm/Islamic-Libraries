@@ -6,6 +6,7 @@
   var PER_PAGE = 15;
   var state = { category: 'all', query: '', page: 1, requestedFatwaId: null };
   var filterBuilt = false;
+  var catalogStatus = 'loading';
 
   function readUrlState() {
     try {
@@ -154,7 +155,7 @@
     updateFilterButtons();
   }
 
-  function renderPagination(totalPages) {
+  function renderPagination(totalPages, visiblePage) {
     var box = document.getElementById('fatwaPagination');
     if (!box) return;
     if (totalPages <= 1) {
@@ -165,34 +166,36 @@
     box.hidden = false;
     box.setAttribute('aria-label', 'صفحات نتائج الفتاوى');
     var html = '';
-    html += '<button type="button" class="page-btn" data-page="prev"' + (state.page <= 1 ? ' disabled' : '') + '>السابق</button>';
-    var start = Math.max(1, state.page - 2);
-    var end = Math.min(totalPages, state.page + 2);
+    html += '<button type="button" class="page-btn" data-page="prev"' + (visiblePage <= 1 ? ' disabled' : '') + '>السابق</button>';
+    var start = Math.max(1, visiblePage - 2);
+    var end = Math.min(totalPages, visiblePage + 2);
     if (start > 1) {
       html += '<button type="button" class="page-btn" data-page="1">1</button>';
       if (start > 2) html += '<span class="page-info">…</span>';
     }
     for (var i = start; i <= end; i++) {
-      html += '<button type="button" class="page-btn' + (i === state.page ? ' active' : '') + '" data-page="' + i + '"' + (i === state.page ? ' aria-current="page"' : '') + '>' + i + '</button>';
+      html += '<button type="button" class="page-btn' + (i === visiblePage ? ' active' : '') + '" data-page="' + i + '"' + (i === visiblePage ? ' aria-current="page"' : '') + '>' + i + '</button>';
     }
     if (end < totalPages) {
       if (end < totalPages - 1) html += '<span class="page-info">…</span>';
       html += '<button type="button" class="page-btn" data-page="' + totalPages + '">' + totalPages + '</button>';
     }
-    html += '<button type="button" class="page-btn" data-page="next"' + (state.page >= totalPages ? ' disabled' : '') + '>التالي</button>';
-    html += '<span class="page-info">صفحة ' + state.page + ' من ' + totalPages + '</span>';
+    html += '<button type="button" class="page-btn" data-page="next"' + (visiblePage >= totalPages ? ' disabled' : '') + '>التالي</button>';
+    html += '<span class="page-info">صفحة ' + visiblePage + ' من ' + totalPages + '</span>';
     box.innerHTML = html;
     box.querySelectorAll('.page-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         clearDeepLink();
         var val = btn.getAttribute('data-page');
-        if (val === 'prev') state.page = Math.max(1, state.page - 1);
-        else if (val === 'next') state.page = Math.min(totalPages, state.page + 1);
+        if (val === 'prev') state.page = Math.max(1, visiblePage - 1);
+        else if (val === 'next') state.page = Math.min(totalPages, visiblePage + 1);
         else state.page = parseInt(val, 10) || 1;
         render();
-        try {
-          document.getElementById('fatwaDynamicSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } catch (e) {}
+        var firstQuestion = document.querySelector('#fatwaContainer .faq-q');
+        if (firstQuestion) {
+          firstQuestion.focus({ preventScroll: true });
+          firstQuestion.scrollIntoView({ block: 'start' });
+        }
       });
     });
   }
@@ -233,46 +236,64 @@
     var requestedIndex = state.requestedFatwaId == null ? -1 : list.findIndex(function (f) {
       return String(f.id) === String(state.requestedFatwaId);
     });
-    if (requestedIndex >= 0) state.page = Math.floor(requestedIndex / PER_PAGE) + 1;
-    if (state.page > totalPages) state.page = totalPages;
-
+    // Preserve a shared page or fatwa until the asynchronous catalogue has arrived.
+    var waitingForSharedTarget = catalogStatus === 'loading' &&
+      (state.requestedFatwaId != null || state.page > totalPages);
     if (staticSec) staticSec.style.display = getData().length ? 'none' : '';
 
-    if (!getData().length) {
-      container.innerHTML = '<div class="empty-state" style="text-align:center;padding:40px;color:var(--muted)"><p>جاري تحميل الفتاوى...</p></div>';
+    if (waitingForSharedTarget || !getData().length) {
+      container.setAttribute('aria-busy', String(catalogStatus === 'loading'));
+      container.innerHTML = '<div class="empty-state" style="text-align:center;padding:40px;color:var(--muted)"><p>' +
+        (catalogStatus === 'loading' ? 'جاري تحميل الفتاوى...' : 'تعذّر تحميل الفهرس. يمكنك إعادة تحميل الصفحة.') +
+        '</p></div>';
       if (countEl) countEl.textContent = '';
-      renderPagination(1);
+      renderPagination(1, 1);
       return;
     }
 
-    syncUrl();
+    container.setAttribute('aria-busy', 'false');
+    if (requestedIndex >= 0) state.page = Math.floor(requestedIndex / PER_PAGE) + 1;
+    if (catalogStatus === 'complete' && state.page > totalPages) state.page = totalPages;
+    var visiblePage = Math.min(state.page, totalPages);
+    // Never rewrite an unresolved page number against an incomplete catalogue.
+    if (visiblePage === state.page) syncUrl();
+    var partialNote = catalogStatus === 'partial' ? ' · تعذّر تحميل جزء من الفهرس' : '';
 
     if (!total) {
       container.innerHTML = '<div class="empty-state" style="text-align:center;padding:40px;color:var(--muted)"><p>لا توجد نتائج مطابقة. جرّب كلمة أخرى أو غيّر القسم.</p></div>';
-      if (countEl) countEl.textContent = '0 نتائج';
-      renderPagination(1);
+      if (countEl) countEl.textContent = '0 نتائج' + partialNote;
+      renderPagination(1, 1);
       return;
     }
 
-    var start = (state.page - 1) * PER_PAGE;
+    var start = (visiblePage - 1) * PER_PAGE;
     var pageItems = list.slice(start, start + PER_PAGE);
+    var previousOpen = container.querySelector('.faq-item.open');
+    var previousFocus = container.contains(document.activeElement) && document.activeElement.closest('.faq-q');
+    var openId = previousOpen && previousOpen.dataset.fatwaId;
+    var focusId = previousFocus && previousFocus.closest('.faq-item').dataset.fatwaId;
     container.innerHTML = pageItems.map(renderItem).join('');
 
     if (requestedIndex >= 0) {
       var requestedItem = document.getElementById('fatwa-' + state.requestedFatwaId);
       if (requestedItem) {
         setItemOpen(requestedItem, true);
-        requestedItem.setAttribute('tabindex', '-1');
-        requestedItem.focus({ preventScroll: true });
-        try { requestedItem.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+        var question = requestedItem.querySelector('.faq-q');
+        question.focus({ preventScroll: true });
+        question.scrollIntoView({ block: 'start' });
         state.requestedFatwaId = null;
       }
+    } else {
+      var openItem = openId && document.getElementById('fatwa-' + openId);
+      if (openItem) setItemOpen(openItem, true);
+      var focusedItem = focusId && document.getElementById('fatwa-' + focusId);
+      if (focusedItem) focusedItem.querySelector('.faq-q').focus({ preventScroll: true });
     }
 
     if (countEl) {
       countEl.textContent = state.query || state.category !== 'all'
-        ? ('عرض ' + total + ' فتوى — صفحة ' + state.page + '/' + totalPages)
-        : (getData().length + ' فتوى في الفهرس — صفحة ' + state.page + '/' + totalPages);
+        ? ('عرض ' + total + ' فتوى — صفحة ' + visiblePage + '/' + totalPages + partialNote)
+        : (getData().length + ' فتوى في الفهرس — صفحة ' + visiblePage + '/' + totalPages + partialNote);
     }
 
     var h1 = document.querySelector('.hero h1');
@@ -280,7 +301,8 @@
       h1.textContent = getData().length + ' فتوى مصنفة ومنسوبة إلى مصادرها';
     }
 
-    renderPagination(totalPages);
+    renderPagination(totalPages, visiblePage);
+    document.dispatchEvent(new Event('fatawa:render'));
   }
 
   function bindSearch() {
@@ -338,7 +360,7 @@
     });
     container.addEventListener('keydown', function (e) {
       var q = e.target.closest('.faq-q');
-      if (!q || (e.key !== 'Enter' && e.key !== ' ')) return;
+      if (!q || e.target.closest('button') || (e.key !== 'Enter' && e.key !== ' ')) return;
       e.preventDefault();
       toggleQuestion(q);
     });
@@ -352,7 +374,7 @@
       lastCount = n;
       render();
     }
-    if (tries < 50) setTimeout(function () { waitAndRender(tries + 1); }, 200);
+    if (catalogStatus === 'loading' && tries < 50) setTimeout(function () { waitAndRender(tries + 1); }, 200);
   }
 
   function init() {
@@ -370,8 +392,9 @@
   }
 
   window.ILFatawaPage = {
-    refresh: function () {
-      state.page = 1;
+    refresh: function (complete) {
+      catalogStatus = complete ? 'complete' : 'partial';
+      lastCount = getData().length;
       refreshFilterCounts();
       render();
     },

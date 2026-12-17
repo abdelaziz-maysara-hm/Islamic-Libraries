@@ -152,7 +152,10 @@ document.addEventListener('DOMContentLoaded', function () {
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       document.querySelectorAll('.nav-drop.open').forEach(function (d) { d.classList.remove('open'); });
+      var restoreMenuFocus = mobileMenu && mobileMenu.classList.contains('open') &&
+        mobileMenu.contains(document.activeElement);
       closeMobileMenu();
+      if (restoreMenuFocus && menuBtn) menuBtn.focus();
     }
   });
 
@@ -212,6 +215,14 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     }).length;
     return matchedTokens === queryTokens.length ? weights.tokens : 0;
+  }
+
+  // The generated catalog puts the bare title in the first tag; the visible
+  // title also contains the author. Match either form for actual book pages.
+  function isExactBookMatch(item, query) {
+    return /^kitab\/[^/?#]+\.html$/.test(item.url || '') &&
+      (normalizeSearchText(item.title) === query ||
+        normalizeSearchText((item.tags || [])[0]) === query);
   }
 
   function scoreSearchItem(item, query) {
@@ -281,18 +292,27 @@ document.addEventListener('DOMContentLoaded', function () {
       var q = input.value.trim();
       if (!q) { setResultsOpen(false); resultsBox.innerHTML = ''; return; }
       var normalizedQuery = normalizeSearchText(q);
+      if (!normalizedQuery) { setResultsOpen(false); resultsBox.innerHTML = ''; return; }
       var topic = findBestTopic(normalizedQuery);
       var matches = searchableItems().map(function (item, index) {
-        return { item: item, index: index, score: scoreSearchItem(item, normalizedQuery) };
+        return {
+          item: item,
+          index: index,
+          exactBook: isExactBookMatch(item, normalizedQuery),
+          score: scoreSearchItem(item, normalizedQuery)
+        };
       }).filter(function (entry) { return entry.score > 0; })
-        .sort(function (a, b) { return b.score - a.score || a.index - b.index; })
-        .slice(0, 6).map(function (entry) { return entry.item; });
-      var html = '';
-      if (topic) html += renderTopicCard(topic);
-      if (matches.length === 0 && !topic) html = '<div class="search-empty">لا توجد نتائج مطابقة</div>';
-      else if (matches.length > 0) html += matches.map(function (m) {
+        .sort(function (a, b) {
+          return Number(b.exactBook) - Number(a.exactBook) || b.score - a.score || a.index - b.index;
+        }).slice(0, 6);
+      function renderMatch(entry) {
+        var m = entry.item;
         return '<a href="' + ROOT + m.url + '"><span class="sr-tag">' + m.type + '</span>' + m.title + '</a>';
-      }).join('');
+      }
+      var html = matches.filter(function (entry) { return entry.exactBook; }).map(renderMatch).join('');
+      if (topic) html += renderTopicCard(topic);
+      html += matches.filter(function (entry) { return !entry.exactBook; }).map(renderMatch).join('');
+      if (!html) html = '<div class="search-empty">لا توجد نتائج مطابقة</div>';
       resultsBox.innerHTML = html;
       resultLinks().forEach(function (link) { link.setAttribute('role', 'option'); });
       activeResultIndex = -1;
@@ -419,11 +439,16 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(function () { return load(root + 'assets/js/fatawa-extra6.js'); })
         .then(function () { return load(root + 'assets/js/fatawa-extra7.js'); })
         .then(function () { return load(root + 'assets/js/fatawa-extra8.js'); })
-        .then(function () { updateFatwaCount(); })
+        .then(function () {
+          updateFatwaCount();
+          if (window.ILFatawaPage) window.ILFatawaPage.refresh(true);
+        }, function () {
+          updateFatwaCount();
+          if (window.ILFatawaPage) window.ILFatawaPage.refresh(false);
+        })
         .then(function () { return load(root + 'assets/js/favorites.js'); })
         .then(function () { return load(root + 'assets/js/fatawa-favorites.js'); })
-        .then(function () { if (window.ILFatawaPage) window.ILFatawaPage.refresh(); })
-        .catch(function () { updateFatwaCount(); if (window.ILFatawaPage) window.ILFatawaPage.refresh(); });
+        .catch(function () {});
     }
     if (path.indexOf('books-all') !== -1 || path.indexOf('book.html') !== -1 || path.indexOf('/kitab/') !== -1 || path.indexOf('books') !== -1) {
       load(root + 'assets/js/books-enhance.js').catch(function () {});

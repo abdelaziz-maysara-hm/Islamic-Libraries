@@ -54,6 +54,7 @@
   .surah-names small{font-size:11.5px; color:var(--muted);}
 
   #surahReader{display:none;}
+  #surahReader, #surahBrowser, .reader-head h2, .ayah-block{scroll-margin-top:7rem;}
   .reader-head{text-align:center; margin-bottom:34px;}
   .btn-back{background:none; border:1px solid var(--line); color:var(--teal-deep); font-weight:700; font-size:13px; padding:8px 16px; border-radius:20px; cursor:pointer; margin-bottom:16px;}
   .btn-back:hover{background:var(--teal-soft);}
@@ -63,7 +64,10 @@
   .ayah-block{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px 24px; margin-bottom:14px;}
   .ayah-text{font-family:'Amiri', serif; font-size:23px; line-height:2.3; color:var(--text);}
   .ayah-badge{color:var(--gold-text); font-size:16px; font-weight:700; font-family:'Tajawal';}
-  .ayah-actions{display:flex; gap:10px; margin-top:14px;}
+  .ayah-actions, .quran-link-controls{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:14px;}
+  .quran-link-controls{justify-content:center;}
+  .quran-link-feedback, #ayahLinkNotice{font-size:13px; color:var(--muted);}
+  .ayah-block[aria-current="location"]{outline:2px solid var(--teal-deep); outline-offset:2px;}
   .mini-btn{
     background:var(--teal-soft); color:var(--teal-deep); border:none; font-size:12.5px; font-weight:800;
     padding:7px 14px; border-radius:20px; cursor:pointer;
@@ -73,9 +77,9 @@
   .reciter-picker{display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px;}
   .reciter-picker select{
     padding:11px 16px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text);
-    font-family:'Tajawal'; font-size:13.5px; max-width:260px;
+    font-family:'Tajawal'; font-size:13.5px; width:min(100%, 520px); max-width:100%;
   }
-  .reciter-picker select:focus{outline:none; border-color:var(--teal);}
+  .reciter-picker select:focus{outline:2px solid var(--teal); outline-offset:2px;}
 
   /* ── تبويبات: قراءة / قراء ── */
   .quran-tabs{display:flex; justify-content:center; gap:10px; margin-bottom:28px; flex-wrap:wrap;}
@@ -280,7 +284,7 @@
     <div id="tabRead" role="tabpanel" aria-labelledby="qtabRead">
 
       <div class="qa-note">
-        📡 نص الآيات والتفسير الميسّر بييجوا من <a href="https://alquran.cloud/api" target="_blank" rel="noopener noreferrer">Al Quran Cloud API</a> (خدمة مجانية مفتوحة، بدون تسجيل)، والتلاوة الصوتية من <a href="https://mp3quran.net" target="_blank" rel="noopener noreferrer">mp3quran.net</a> — مصدرين مختلفين ومستقلين عن بعض، فلو حصل انقطاع في أي مصدر، الصفحة هتوضح رسالة خطأ أو تتحول تلقائيًا لمصدر بديل بدل ما تفضل فاضية.
+        📡 نص الآيات والتفسير الميسّر بييجوا من <a href="https://alquran.cloud/api" target="_blank" rel="noopener noreferrer">Al Quran Cloud API</a> (خدمة مجانية مفتوحة، بدون تسجيل)، والتلاوة الصوتية من فهرس محفوظ لأكثر من 300 قارئ يُحدَّث من <a href="https://mp3quran.net" target="_blank" rel="noopener noreferrer">mp3quran.net</a>، مع تسجيلات إضافية بروابط HTTPS من <a href="https://alquran.cloud" target="_blank" rel="noopener noreferrer">Islamic Network</a> و<a href="https://quranicaudio.com" target="_blank" rel="noopener noreferrer">QuranicAudio</a>. لو تعذّر مصدر، الصفحة تعرض الفهرس المحفوظ أو رسالة واضحة بدل ما تفضل فاضية.
       </div>
 
       <div id="qStatus"></div>
@@ -321,7 +325,7 @@
         <button class="cat-btn" data-cat="unclassified">🎙️ غير مصنف</button>
       </div>
 
-      <p id="recitersCatalogStatus" role="status">جارِ تحديث فهرس القراء من المصدر…</p>
+      <p id="recitersCatalogStatus" role="status">جارِ تحميل فهرس القراء…</p>
       <button type="button" class="mini-btn" id="retryReciters" hidden>إعادة تحميل فهرس القراء</button>
       <p class="reciters-count" id="recitersCount" aria-live="polite"></p>
 
@@ -353,6 +357,20 @@
   </div>
 </div>
 
+<section style="padding-top:10px;" id="related-articles">
+  <div class="wrap">
+    <h2 style="font-size:20px; color:var(--teal-deep); margin-bottom:14px;">📝 مقالات ذات صلة</h2>
+    <ul class="related-articles-list" style="line-height:2;padding-inline-start:20px;">
+      <li><a href="articles/how-to-start-memorizing-quran.html">كيف تبدأ حفظ القرآن الكريم؟ خطة عملية للمبتدئين خطوة بخطوة</a></li>
+      <li><a href="articles/how-to-keep-quran-memorization.html">كيف تحافظ على حفظك ولا تنسى القرآن؟ (المراجعة الذكية)</a></li>
+      <li><a href="articles/quran-khatma-in-a-month-schedules.html">ختمة القرآن في شهر: جداول جاهزة (30 يومًا، 15 يومًا، أسبوعين)</a></li>
+      <li><a href="articles/meem-sakinah-and-madd-rules.html">أحكام الميم الساكنة والمدود للمبتدئين: الإخفاء والإدغام والإظهار — شرح مبسط بالأمثلة</a></li>
+      <li><a href="articles/noon-sakinah-tanween-rules.html">أحكام النون الساكنة والتنوين للمبتدئين — شرح مبسط بالأمثلة</a></li>
+      <li><a href="articles/virtues-ayat-al-kursi-al-baqarah-al-mulk.html">فضائل سورة الملك وآية الكرسي وآخر البقرة — ما صحّ منها</a></li>
+    </ul>
+  </div>
+</section>
+
 </main>
 <footer>
   <div class="wrap">
@@ -369,6 +387,7 @@
         <a href="articles.html">المقالات</a>
         <a href="about.html">عن الموقع</a>
         <a href="privacy.html">سياسة الخصوصية</a>
+        <a href="terms.html">شروط الاستخدام</a>
         <a href="contact.html">تواصل معنا</a>
       </div>
     </div>
@@ -380,8 +399,9 @@
 <script src="assets/js/search-data.js"></script>
 <script src="assets/js/topics.js"></script>
 <script src="assets/js/main.js"></script>
-<script src="assets/js/reciters-data.js"></script>
-<script src="assets/js/quran.js?v=20261119"></script>
+<script src="assets/js/reciter-identity.js?v=20261212"></script>
+<script src="assets/js/reciters-data.js?v=20261212"></script>
+<script src="assets/js/quran.js?v=20261212"></script>
 <script>
 /* ================================================================
    تبديل التبويبات: قراءة السور / تصفح القراء
@@ -471,15 +491,20 @@ document.addEventListener('DOMContentLoaded', () => {
     return String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
   function normalizeReciterSearch(value) {
-    return String(value || '').normalize('NFKD').replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').trim();
+    return String(value || '').normalize('NFKD').replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/[\s\u0640\u200c\u200d]+/g, '');
+  }
+  function reciterHasDirectAudio(reciter) {
+    const url = getSurahUrl ? getSurahUrl(reciter, 1) : '';
+    return /^https:\/\/.+\.mp3$/i.test(url);
   }
   function updateCatalogStatus() {
     const status = window.RECITERS_STATUS;
     const updated = window.RECITERS_UPDATED_AT ? new Date(window.RECITERS_UPDATED_AT).toLocaleString('ar-EG') : '';
     let message = 'تعذّر تحديث الفهرس؛ نعرض القائمة الأساسية.';
-    if (status === 'ready') message = 'فهرس المصدر محدّث.';
-    if (status === 'cached') message = 'نعرض نسخة محفوظة حديثة لتسريع التحميل.';
-    if (status === 'cached-stale') message = 'تعذّر الاتصال بالمصدر؛ نعرض آخر نسخة محفوظة مؤقتًا.';
+    if (status === 'ready') message = 'فهرس mp3quran محدّث، ومعه القراء الإضافيون من الفهرس المحفوظ.';
+    if (status === 'cached') message = 'نعرض نسخة محفوظة حديثة لتسريع التحميل، ومعها القراء الإضافيون.';
+    if (status === 'cached-stale') message = 'تعذّر الاتصال بالمصدر؛ نعرض آخر نسخة محفوظة مع الفهرس المحلي.';
+    if (status === 'snapshot') message = 'نعرض الفهرس المحفوظ بعد التحقق من عيّنات الصوت. يُحدَّث فهرس mp3quran عند اتصال المصدر.';
     document.getElementById('recitersCatalogStatus').textContent = message +
       (updated ? ' آخر تحديث: ' + updated + '.' : '') + ' نص القراءة مستقل عن الرواية الصوتية.';
     const refresh = document.getElementById('retryReciters');
@@ -515,7 +540,7 @@ document.addEventListener('DOMContentLoaded', () => {
     readerGroups.forEach((recordings, groupIndex) => {
       const first = recordings[0];
       const r = Object.assign({}, first, { name: first.readerName || String(first.name).split(' — ')[0].replace(/\([^)]*\)/g, '').trim() });
-      const hasAudio = !!(r.edition || r.mp3base);
+      const hasAudio = reciterHasDirectAudio(r);
       const initials = r.name.trim().split(' ')[0].slice(0,2);
       const card = document.createElement('button');
       card.type = 'button';
@@ -576,7 +601,7 @@ document.addEventListener('DOMContentLoaded', () => {
       previousBodyOverflow = document.body.style.overflow;
     }
     modalRecording.value = String(r.id);
-    const hasAudio = !!(r.edition || r.mp3base);
+    const hasAudio = reciterHasDirectAudio(r);
     const initials = r.name.trim().split(' ')[0].slice(0,2);
 
     modalAvatar.innerHTML = r.photo ? `<img src="${r.photo}" alt="${escapeReciterText(r.name)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">` : escapeReciterText(initials);

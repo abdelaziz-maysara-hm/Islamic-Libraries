@@ -28,6 +28,7 @@ const fatwaCategories = new Map((fatwaWindow.FATAWA_CATEGORIES || []).map((categ
 const bookEntries = (bookWindow.ALL_BOOKS || []).map((book) => ({
   type: `كتاب - ${bookCategories.get(book.category) || book.category}`,
   title: `${book.title} — ${book.author}`,
+  // Search uses the first tag as the bare title for exact book matching.
   tags: [book.title, book.author, bookCategories.get(book.category) || book.category],
   url: `kitab/${encodeURIComponent(book.id)}.html`,
   ...(book.uncertainAttribution ? { uncertainAttribution: true } : {}),

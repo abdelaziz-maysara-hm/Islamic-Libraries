@@ -7,10 +7,11 @@ Islamic Libraries is a production static website for Islamic books, Quran readin
 - `assets/css/` — shared presentation styles.
 - `assets/js/` — shared behavior and curated data.
 - `adhkar/`, `aqeedah/`, `fatawa/`, `fiqh/`, `hadith/`, `seerah/`, `tafsir/` — topic pages.
-- Root HTML files — primary navigation and product pages.
+- Root HTML files — primary navigation and product pages, plus `about.html`, `contact.html`, `privacy.html` and `terms.html` (linked from every footer; keep them linked when adding pages).
 - `kitab/` — generated static pages for each book (`kitab/{id}.html`).
 - `scripts/` — repository validation tooling; not required by the published site.
 - `docs/adr/` — architectural decision records.
+- [December 10 crawl and usability handoff](docs/crawl-and-usability-handoff-2026-12-10.md) — shipped improvements, verification steps, and open priorities.
 
 ## Development
 

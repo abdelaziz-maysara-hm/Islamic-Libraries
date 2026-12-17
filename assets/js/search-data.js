@@ -1,12 +1,10 @@
-// Site-wide search index. Add a new object here whenever you add a book, video, fatwa or app.
+// Curated site-wide pages and topics. Individual books and fatwas are in the generated search catalog.
 window.SITE_INDEX = [
   // ---- Quran ----
   { type: "القرآن الكريم", title: "تصفح القرآن الكريم كاملاً (نص + تفسير ميسّر + استماع)", tags: ["قرآن", "تفسير", "استماع", "تلاوة", "بحث في القرآن"], url: "quran.html" },
 
   // ---- Books: Fiqh ----
-  { type: "كتاب - فقه", title: "فقه السنة - سيد سابق", tags: ["فقه", "عبادات", "فقه السنة"], url: "books-fiqh.html" },
-  { type: "كتاب - فقه", title: "المغني - ابن قدامة", tags: ["فقه", "مقارن", "حنبلي"], url: "books-fiqh.html" },
-  { type: "كتاب - فقه", title: "بداية المجتهد - ابن رشد", tags: ["فقه", "مقارن"], url: "books-fiqh.html" },
+  { type: "قسم - فقه", title: "فروع الفقه الإسلامي", tags: ["فقه السنة - سيد سابق", "فقه السنة", "فقه", "عبادات", "المغني - ابن قدامة", "المغني", "مقارن", "حنبلي", "بداية المجتهد - ابن رشد", "بداية المجتهد"], url: "books-fiqh.html" },
   { type: "فرع فقه", title: "الطهارة والصلاة", tags: ["فقه", "طهارة", "صلاة", "وضوء"], url: "fiqh/taharah-salah.html" },
   { type: "فرع فقه", title: "الزكاة والصيام", tags: ["فقه", "زكاة", "صيام", "رمضان"], url: "fiqh/zakah-siyam.html" },
   { type: "فرع فقه", title: "الحج والمناسك", tags: ["فقه", "حج", "عمرة", "مناسك"], url: "fiqh/hajj-manasik.html" },
@@ -22,27 +20,19 @@ window.SITE_INDEX = [
   { type: "فرع فقه", title: "اللباس والزينة", tags: ["فقه", "لباس", "زينة", "حجاب"], url: "fiqh/libas-zinah.html" },
 
   // ---- Books: Seerah ----
-  { type: "كتاب - سيرة", title: "الرحيق المختوم - المباركفوري", tags: ["سيرة", "السيرة النبوية"], url: "books-seerah.html" },
-  { type: "كتاب - سيرة", title: "السيرة النبوية - ابن هشام", tags: ["سيرة"], url: "books-seerah.html" },
-  { type: "كتاب - سيرة", title: "فقه السيرة - الغزالي", tags: ["سيرة", "فقه"], url: "books-seerah.html" },
+  { type: "قسم - سيرة", title: "فروع السيرة النبوية", tags: ["الرحيق المختوم - المباركفوري", "الرحيق المختوم", "سيرة", "السيرة النبوية", "السيرة النبوية - ابن هشام", "فقه السيرة - الغزالي", "فقه السيرة", "فقه"], url: "books-seerah.html" },
 
   // ---- Books: Tafsir ----
-  { type: "كتاب - تفسير", title: "تفسير ابن كثير", tags: ["تفسير", "قرآن"], url: "books-tafsir.html" },
-  { type: "كتاب - تفسير", title: "تفسير السعدي", tags: ["تفسير"], url: "books-tafsir.html" },
-  { type: "كتاب - تفسير", title: "في ظلال القرآن - سيد قطب", tags: ["تفسير"], url: "books-tafsir.html" },
+  { type: "قسم - تفسير", title: "فروع علم التفسير", tags: ["تفسير ابن كثير", "تفسير", "قرآن", "تفسير السعدي", "في ظلال القرآن - سيد قطب", "في ظلال القرآن"], url: "books-tafsir.html" },
 
   // ---- Books: Hadith ----
-  { type: "كتاب - حديث", title: "صحيح البخاري", tags: ["حديث", "صحاح"], url: "books-hadith.html" },
-  { type: "كتاب - حديث", title: "صحيح مسلم", tags: ["حديث", "صحاح"], url: "books-hadith.html" },
-  { type: "كتاب - حديث", title: "رياض الصالحين - النووي", tags: ["حديث", "أخلاق"], url: "books-hadith.html" },
+  { type: "قسم - حديث", title: "فروع علم الحديث", tags: ["صحيح البخاري", "حديث", "صحاح", "صحيح مسلم", "رياض الصالحين - النووي", "رياض الصالحين", "أخلاق"], url: "books-hadith.html" },
 
   // ---- Books: Aqeedah ----
-  { type: "كتاب - عقيدة", title: "العقيدة الطحاوية", tags: ["عقيدة"], url: "books-aqeedah.html" },
-  { type: "كتاب - عقيدة", title: "شرح أصول الإيمان", tags: ["عقيدة"], url: "books-aqeedah.html" },
+  { type: "قسم - عقيدة", title: "فروع العقيدة الإسلامية", tags: ["العقيدة الطحاوية", "عقيدة", "شرح أصول الإيمان"], url: "books-aqeedah.html" },
 
   // ---- Books: Adhkar ----
-  { type: "كتاب - أذكار", title: "حصن المسلم", tags: ["أذكار", "أدعية"], url: "books-adhkar.html" },
-  { type: "كتاب - أذكار", title: "الأذكار - النووي", tags: ["أذكار"], url: "books-adhkar.html" },
+  { type: "قسم - أذكار", title: "فروع الأذكار والأدعية", tags: ["حصن المسلم", "أذكار", "أدعية", "الأذكار - النووي", "الأذكار"], url: "books-adhkar.html" },
 
   // ---- Videos ----
   { type: "فيديو - تفسير", title: "دروس في التفسير", tags: ["تفسير", "فيديو"], url: "videos-tafsir.html" },
@@ -65,70 +55,59 @@ window.SITE_INDEX = [
   { type: "أداة", title: "محول التاريخ الهجري", tags: ["أدوات", "هجري", "تاريخ", "تحويل"], url: "tools.html" },
   { type: "قاموس", title: "قاموس المصطلحات الإسلامية", tags: ["قاموس", "مصطلحات"], url: "glossary.html" },
   { type: "فرع سيرة", title: "الخط الزمني التفاعلي للسيرة", tags: ["سيرة", "خط زمني", "تايم لاين"], url: "seerah/timeline.html" },
-  { type: "تطبيق", title: "تطبيق حصن المسلم", tags: ["تطبيق", "أذكار"], url: "apps.html" },
-  { type: "تطبيق", title: "تطبيق قرآن كريم", tags: ["تطبيق", "قرآن"], url: "apps.html" },
-  { type: "تطبيق", title: "تطبيق مواقيت الصلاة", tags: ["تطبيق", "صلاة", "مواقيت"], url: "apps.html" },
+  { type: "قسم - تطبيقات", title: "تطبيقات القرآن والأذكار", tags: ["تطبيق", "حصن المسلم", "قرآن كريم", "أذكار"], url: "apps.html#sec-quran-apps" },
+  { type: "قسم - تطبيقات", title: "تطبيقات مواقيت الصلاة والقبلة", tags: ["تطبيق", "مواقيت الصلاة", "الصلاة والقبلة"], url: "apps.html#sec-prayer-apps" },
+  { type: "قسم - تطبيقات", title: "تطبيقات التعلم والحفظ", tags: ["تطبيق", "التعلم والحفظ"], url: "apps.html#sec-learn-apps" },
+  { type: "قسم - تطبيقات", title: "تطبيقات الأدوات والحاسبات", tags: ["تطبيق", "الأدوات والحاسبات"], url: "apps.html#sec-tools-apps" },
+  { type: "قسم - تطبيقات", title: "تطبيقات الاستماع والمحتوى", tags: ["تطبيق", "الاستماع والمحتوى"], url: "apps.html#sec-media-apps" },
+  { type: "تطبيق", title: "Itabah — رفيق المسلم", tags: ["إتابة", "Itabah"], url: "apps.html#itabah" },
+  { type: "تطبيق", title: "Muslim Pro", tags: ["مسلم برو"], url: "apps.html#muslim-pro" },
+  { type: "تطبيق", title: "Quran Majeed", tags: ["قرآن مجيد"], url: "apps.html#quran-majeed" },
+  { type: "تطبيق", title: "أنا مسلم", tags: [], url: "apps.html#ana-muslim" },
+  { type: "تطبيق", title: "أذكار (Athkar)", tags: ["Athkar"], url: "apps.html#athkar" },
+  { type: "تطبيق", title: "أذكار المسلم", tags: [], url: "apps.html#athkar-almuslim" },
+  { type: "تطبيق", title: "الشامل: قرآن وصلاة وأذان", tags: [], url: "apps.html#alshamel" },
+  { type: "تطبيق", title: "Athan by IslamicFinder", tags: ["Athan", "IslamicFinder", "أذان إسلامك فايندر"], url: "apps.html#athan-islamicfinder" },
+  { type: "تطبيق", title: "Athan Pro", tags: ["أذان برو"], url: "apps.html#athan-pro" },
+  { type: "تطبيق", title: "Qibla Finder — IslamicFinder", tags: ["اتجاه القبلة"], url: "apps.html#qibla-finder" },
+  { type: "تطبيق", title: "صلاة لانشر", tags: ["Salah Launcher", "شاشة سامسونج"], url: "apps.html#salah-launcher" },
+  { type: "تطبيق", title: "Tarteel — حفظ القرآن بالذكاء الاصطناعي", tags: ["ترتيل", "Tarteel"], url: "apps.html#tarteel" },
+  { type: "تطبيق", title: "تدبر — القرآن الكريم", tags: [], url: "apps.html#tadabbur" },
+  { type: "تطبيق", title: "رفيق المسلم", tags: [], url: "apps.html#rafeeq-almuslim" },
+  { type: "تطبيق وأداة", title: "حاسبة الزكاة الذكية", tags: [], url: "apps.html#zakat-calculator" },
+  { type: "تطبيق وأداة", title: "تقويم أم القرى الهجري", tags: ["مواعيد هجرية"], url: "apps.html#umm-alqura-calendar" },
+  { type: "تطبيق", title: "Sunnah | سنة", tags: ["حديث", "Sunnah"], url: "apps.html#sunnah" },
+  { type: "تطبيق", title: "Nafs (نفس)", tags: ["Nafs", "نفس", "حجب المحتوى"], url: "apps.html#nafs-app" },
+  { type: "تطبيق", title: "إذاعة القرآن الكريم", tags: [], url: "apps.html#quran-radio" },
+  { type: "تطبيق", title: "خطب ومحاضرات إسلامية", tags: [], url: "apps.html#islamic-lectures" },
+  { type: "تطبيق", title: "قصص الأنبياء للأطفال", tags: ["قصص الأنبياء"], url: "apps.html#prophets-stories" },
 
   // ---- Seerah sub-branches ----
-  { type: "فرع سيرة", title: "قبل البعثة والنشأة", tags: ["سيرة", "نسب", "نشأة"], url: "seerah/before-prophethood.html" },
+  { type: "قسم - سيرة", title: "قبل البعثة والنشأة", tags: ["سيرة", "نسب", "نشأة", "نور اليقين في سيرة سيد المرسلين - الخضري بك", "نور اليقين في سيرة سيد المرسلين", "النبي"], url: "seerah/before-prophethood.html" },
   { type: "فرع سيرة", title: "الدعوة والهجرة", tags: ["سيرة", "هجرة", "دعوة"], url: "seerah/dawah-hijra.html" },
-  { type: "فرع سيرة", title: "الغزوات والمعارك", tags: ["سيرة", "غزوات", "بدر", "أحد"], url: "seerah/ghazawat.html" },
-  { type: "فرع سيرة", title: "شمائل النبي وأخلاقه", tags: ["سيرة", "شمائل", "أخلاق"], url: "seerah/shamail.html" },
-
-  // ---- Seerah books (expanded) ----
-  { type: "كتاب - سيرة", title: "نور اليقين في سيرة سيد المرسلين - الخضري بك", tags: ["سيرة", "النبي"], url: "seerah/before-prophethood.html" },
-  { type: "كتاب - سيرة", title: "زاد المعاد في هدي خير العباد - ابن القيم", tags: ["سيرة", "فقه السيرة", "ابن القيم"], url: "seerah/ghazawat.html" },
-  { type: "كتاب - سيرة", title: "المغازي - الواقدي", tags: ["سيرة", "غزوات", "المغازي"], url: "seerah/ghazawat.html" },
-  { type: "كتاب - سيرة", title: "شمائل الرسول ودلائل نبوته - ابن كثير", tags: ["سيرة", "شمائل", "ابن كثير"], url: "seerah/shamail.html" },
+  { type: "قسم - سيرة", title: "الغزوات والمعارك", tags: ["سيرة", "غزوات", "بدر", "أحد", "زاد المعاد في هدي خير العباد - ابن القيم", "زاد المعاد في هدي خير العباد", "فقه السيرة", "ابن القيم", "المغازي - الواقدي", "المغازي"], url: "seerah/ghazawat.html" },
+  { type: "قسم - سيرة", title: "شمائل النبي وأخلاقه", tags: ["سيرة", "شمائل", "أخلاق", "شمائل الرسول ودلائل نبوته - ابن كثير", "شمائل الرسول ودلائل نبوته", "ابن كثير"], url: "seerah/shamail.html" },
 
   // ---- Tafsir sub-branches ----
-  { type: "فرع تفسير", title: "علوم القرآن", tags: ["تفسير", "علوم القرآن", "أسباب النزول"], url: "tafsir/quran-sciences.html" },
-  { type: "فرع تفسير", title: "تفسير جزء عم", tags: ["تفسير", "جزء عم", "قصار السور"], url: "tafsir/juz-amma.html" },
-  { type: "فرع تفسير", title: "التفسير الموضوعي", tags: ["تفسير", "موضوعي"], url: "tafsir/thematic-tafsir.html" },
-
-  // ---- Tafsir books (expanded) ----
-  { type: "كتاب - تفسير", title: "الإتقان في علوم القرآن - السيوطي", tags: ["تفسير", "علوم القرآن", "السيوطي"], url: "tafsir/quran-sciences.html" },
-  { type: "كتاب - تفسير", title: "التفسير الميسر - مجمع الملك فهد", tags: ["تفسير", "ميسر"], url: "tafsir/juz-amma.html" },
-  { type: "كتاب - تفسير", title: "التفسير الموضوعي لسور القرآن - مصطفى مسلم", tags: ["تفسير", "موضوعي"], url: "tafsir/thematic-tafsir.html" },
-  { type: "كتاب - تفسير", title: "نحو تفسير موضوعي - الفرماوي", tags: ["تفسير", "موضوعي"], url: "tafsir/thematic-tafsir.html" },
+  { type: "قسم - تفسير", title: "علوم القرآن", tags: ["تفسير", "علوم القرآن", "أسباب النزول", "الإتقان في علوم القرآن - السيوطي", "الإتقان في علوم القرآن", "السيوطي"], url: "tafsir/quran-sciences.html" },
+  { type: "قسم - تفسير", title: "تفسير جزء عم", tags: ["تفسير", "جزء عم", "قصار السور", "التفسير الميسر - مجمع الملك فهد", "التفسير الميسر", "ميسر"], url: "tafsir/juz-amma.html" },
+  { type: "قسم - تفسير", title: "التفسير الموضوعي", tags: ["تفسير", "موضوعي", "التفسير الموضوعي لسور القرآن - مصطفى مسلم", "التفسير الموضوعي لسور القرآن", "نحو تفسير موضوعي"], url: "tafsir/thematic-tafsir.html" },
 
   // ---- Hadith sub-branches ----
-  { type: "فرع حديث", title: "علوم الحديث (المصطلح)", tags: ["حديث", "مصطلح", "صحيح", "ضعيف"], url: "hadith/hadith-sciences.html" },
-  { type: "فرع حديث", title: "الكتب الستة", tags: ["حديث", "بخاري", "مسلم", "الكتب الستة"], url: "hadith/sihah-sittah.html" },
-  { type: "فرع حديث", title: "الأربعين النووية", tags: ["حديث", "الأربعين", "النووي"], url: "hadith/arbaeen.html" },
-  { type: "فرع حديث", title: "أحاديث الآداب والأخلاق", tags: ["حديث", "آداب", "أخلاق"], url: "hadith/hadith-akhlaq.html" },
-
-  // ---- Hadith books (expanded) ----
-  { type: "كتاب - حديث", title: "الباعث الحثيث شرح علوم الحديث - ابن كثير", tags: ["حديث", "مصطلح", "ابن كثير"], url: "hadith/hadith-sciences.html" },
-  { type: "كتاب - حديث", title: "منهج النقد في علوم الحديث - نور الدين عتر", tags: ["حديث", "مصطلح", "نقد"], url: "hadith/hadith-sciences.html" },
-  { type: "كتاب - حديث", title: "سنن النسائي", tags: ["حديث", "صحاح", "الكتب الستة"], url: "hadith/sihah-sittah.html" },
-  { type: "كتاب - حديث", title: "سنن ابن ماجه", tags: ["حديث", "صحاح", "الكتب الستة"], url: "hadith/sihah-sittah.html" },
-  { type: "كتاب - حديث", title: "جامع العلوم والحكم - ابن رجب الحنبلي", tags: ["حديث", "الأربعين", "شرح"], url: "hadith/arbaeen.html" },
-  { type: "كتاب - حديث", title: "الأدب المفرد - البخاري", tags: ["حديث", "آداب", "البخاري"], url: "hadith/hadith-akhlaq.html" },
-  { type: "كتاب - حديث", title: "الآداب الشرعية - ابن مفلح", tags: ["حديث", "آداب", "أخلاق"], url: "hadith/hadith-akhlaq.html" },
-  { type: "كتاب - حديث", title: "مكارم الأخلاق - الخرائطي", tags: ["حديث", "أخلاق"], url: "hadith/hadith-akhlaq.html" },
+  { type: "قسم - حديث", title: "علوم الحديث (المصطلح)", tags: ["حديث", "مصطلح", "صحيح", "ضعيف", "الباعث الحثيث شرح علوم الحديث - أحمد شاكر", "الباعث الحثيث شرح علوم الحديث", "ابن كثير", "منهج النقد في علوم الحديث - نور الدين عتر", "منهج النقد في علوم الحديث", "نقد"], url: "hadith/hadith-sciences.html" },
+  { type: "قسم - حديث", title: "الكتب الستة", tags: ["حديث", "بخاري", "مسلم", "الكتب الستة", "سنن النسائي", "صحاح", "سنن ابن ماجه"], url: "hadith/sihah-sittah.html" },
+  { type: "قسم - حديث", title: "الأربعين النووية", tags: ["حديث", "الأربعين", "النووي", "جامع العلوم والحكم - ابن رجب الحنبلي", "جامع العلوم والحكم", "شرح"], url: "hadith/arbaeen.html" },
+  { type: "قسم - حديث", title: "أحاديث الآداب والأخلاق", tags: ["حديث", "آداب", "أخلاق", "الأدب المفرد - البخاري", "الأدب المفرد", "البخاري", "الآداب الشرعية - ابن مفلح", "الآداب الشرعية", "مكارم الأخلاق - الخرائطي", "مكارم الأخلاق"], url: "hadith/hadith-akhlaq.html" },
 
   // ---- Aqeedah sub-branches ----
-  { type: "فرع عقيدة", title: "توحيد الألوهية والربوبية", tags: ["عقيدة", "توحيد"], url: "aqeedah/tawheed.html" },
-  { type: "فرع عقيدة", title: "الإيمان بالغيب", tags: ["عقيدة", "ملائكة", "جن", "يوم آخر"], url: "aqeedah/ghayb.html" },
-  { type: "فرع عقيدة", title: "نواقض الإسلام", tags: ["عقيدة", "نواقض"], url: "aqeedah/nawaqid.html" },
-
-  // ---- Aqeedah books (expanded) ----
-  { type: "كتاب - عقيدة", title: "القواعد المثلى في أسماء الله وصفاته - ابن عثيمين", tags: ["عقيدة", "توحيد", "أسماء وصفات"], url: "aqeedah/tawheed.html" },
-  { type: "كتاب - عقيدة", title: "شرح أصول الإيمان - ابن عثيمين", tags: ["عقيدة", "توحيد", "ابن عثيمين"], url: "aqeedah/tawheed.html" },
-  { type: "كتاب - عقيدة", title: "عالم الجن والشياطين - عمر الأشقر", tags: ["عقيدة", "جن", "شياطين"], url: "aqeedah/ghayb.html" },
-  { type: "كتاب - عقيدة", title: "القيامة الصغرى - عمر الأشقر", tags: ["عقيدة", "يوم آخر", "قيامة"], url: "aqeedah/ghayb.html" },
-  { type: "كتاب - عقيدة", title: "نواقض الإسلام - محمد بن عبد الوهاب", tags: ["عقيدة", "نواقض", "ردة"], url: "aqeedah/nawaqid.html" },
+  { type: "قسم - عقيدة", title: "توحيد الألوهية والربوبية", tags: ["عقيدة", "توحيد", "القواعد المثلى في أسماء الله وصفاته - ابن عثيمين", "القواعد المثلى في أسماء الله وصفاته", "أسماء وصفات", "شرح أصول الإيمان - ابن عثيمين", "شرح أصول الإيمان", "ابن عثيمين"], url: "aqeedah/tawheed.html" },
+  { type: "قسم - عقيدة", title: "الإيمان بالغيب", tags: ["عقيدة", "ملائكة", "جن", "يوم آخر", "عالم الجن والشياطين - عمر الأشقر", "عالم الجن والشياطين", "شياطين", "القيامة الصغرى - عمر الأشقر", "القيامة الصغرى", "قيامة"], url: "aqeedah/ghayb.html" },
+  { type: "قسم - عقيدة", title: "نواقض الإسلام", tags: ["عقيدة", "نواقض", "نواقض الإسلام - محمد بن عبد الوهاب", "نواقض الإسلام", "ردة"], url: "aqeedah/nawaqid.html" },
 
   // ---- Adhkar sub-branches ----
-  { type: "فرع أذكار", title: "أذكار الصباح والمساء", tags: ["أذكار", "صباح", "مساء"], url: "adhkar/morning-evening.html" },
+  { type: "قسم - أذكار", title: "أذكار الصباح والمساء", tags: ["أذكار", "صباح", "مساء", "الوابل الصيب من الكلم الطيب - ابن القيم", "الوابل الصيب من الكلم الطيب", "دعاء", "ابن القيم"], url: "adhkar/morning-evening.html" },
   { type: "فرع أذكار", title: "أدعية القرآن والسنة", tags: ["أذكار", "أدعية", "قرآن"], url: "adhkar/quran-sunnah-duas.html" },
-  { type: "فرع أذكار", title: "أذكار المناسبات", tags: ["أذكار", "سفر", "مرض", "مناسبات"], url: "adhkar/occasions-duas.html" },
-
-  // ---- Adhkar books (expanded) ----
-  { type: "كتاب - أذكار", title: "الوابل الصيب من الكلم الطيب - ابن القيم", tags: ["أذكار", "دعاء", "ابن القيم"], url: "adhkar/morning-evening.html" },
-  { type: "كتاب - أذكار", title: "الكلم الطيب - ابن تيمية", tags: ["أذكار", "أدعية", "ابن تيمية"], url: "adhkar/occasions-duas.html" },
-  { type: "كتاب - أذكار", title: "عمل اليوم والليلة - ابن السني", tags: ["أذكار", "مناسبات", "يوم وليلة"], url: "adhkar/occasions-duas.html" },
+  { type: "قسم - أذكار", title: "أذكار المناسبات", tags: ["أذكار", "سفر", "مرض", "مناسبات", "الكلم الطيب - ابن تيمية", "الكلم الطيب", "أدعية", "ابن تيمية", "عمل اليوم والليلة - ابن السني", "عمل اليوم والليلة", "يوم وليلة"], url: "adhkar/occasions-duas.html" },
 
   // ---- Articles & site pages ----
   { type: "مقالات", title: "كل المقالات", tags: ["مقالات", "مقال"], url: "articles.html" },
@@ -156,6 +135,10 @@ window.SITE_INDEX = [
   { type: "مقال", title: "التوبة النصوح: شروطها وفضلها وكيف تبدأ", tags: ["التوبة", "الاستغفار", "تزكية النفس", "الذنوب"], url: "articles/tawbah-repentance-conditions.html" },
   { type: "مقال", title: "الصبر في القرآن والسنة: أنواعه وثمراته", tags: ["الصبر", "المصائب", "الابتلاء", "تزكية النفس"], url: "articles/sabr-patience-in-quran-and-sunnah.html" },
   { type: "مقال", title: "فضل الصدقة وآدابها وأفضل أنواعها", tags: ["الصدقة", "الإنفاق", "الصدقة الجارية", "الزكاة"], url: "articles/sadaqah-virtues-and-etiquette.html" },
+  { type: "مقال", title: "سورة العصر: الإيمان والعمل والتواصي بالحق والصبر", tags: ["تفسير سورة العصر", "سورة العصر", "التواصي بالحق", "التواصي بالصبر"], url: "articles/surah-103-al-asr.html" },
+  { type: "مقال", title: "سورة الكوثر: معنى الكوثر وكيف ورد الشكر في السورة", tags: ["تفسير سورة الكوثر", "سورة الكوثر", "نهر الكوثر", "الخير الكثير"], url: "articles/surah-108-al-kawthar.html" },
+  { type: "مقال", title: "سورة النصر: فتح مكة والتسبيح والاستغفار", tags: ["تفسير سورة النصر", "سورة النصر", "فتح مكة", "تفسير ابن عباس"], url: "articles/surah-110-an-nasr.html" },
+  { type: "مقال", title: "حديث «الدين النصيحة»: لمن تكون وما معناها؟", tags: ["الدين النصيحة", "شرح حديث الدين النصيحة", "تميم الداري", "صحيح مسلم"], url: "articles/ha-al-din-al-nasihah.html" },
   { type: "مقال", title: "تدبر القرآن: خطوات عملية لفهم الآيات والعمل بها", tags: ["تدبر القرآن", "التفسير", "تلاوة القرآن", "القرآن الكريم"], url: "articles/tadabbur-quran-practical-steps.html" },
   { type: "مقال", title: "صفة الوضوء خطوة بخطوة: الفرائض والسنن والنواقض", tags: ["الوضوء", "الطهارة", "نواقض الوضوء", "فرائض الوضوء", "سنن الوضوء", "المسح على الخفين"], url: "articles/wudu-step-by-step-faraid-sunan-nawaqid.html" },
   { type: "مقال", title: "فضل يوم الجمعة وسننه وآدابه: دليل عملي", tags: ["يوم الجمعة", "صلاة الجمعة", "سنن الجمعة", "خطبة الجمعة", "غسل الجمعة", "ساعة الإجابة"], url: "articles/friday-jumuah-virtues-sunan-etiquette.html" },
