@@ -218,10 +218,11 @@
         <option value="en.pickthall">English — Pickthall</option>
         <option value="fr.hamidullah">Français</option>
       </select>
-      <label>بحث عن قارئ</label>
+      <label for="reciterFilter">بحث عن قارئ</label>
       <input id="reciterFilter" type="text" placeholder="اكتب اسم القارئ..." />
-      <label>القارئ</label>
-      <select id="reciter" size="8"></select>
+      <label for="reciter">القارئ</label>
+      <select id="reciter" size="8" aria-describedby="videoReciterHint"></select>
+      <p class="hint" id="videoReciterHint">القائمة مرتبة أبجديًا، وتعرض تسجيلات الأداة المقسّمة حسب الآيات. بعض القرّاء لهم أكثر من تسجيل.</p>
       <p class="hint" id="rangeHint">حتى 40 آية في الفيديو الواحد</p>
     </aside>
 
@@ -363,11 +364,11 @@
       ["Abdul_Basit_Murattal_192kbps", "عبد الباسط عبد الصمد (مرتل)"],
       ["Abdul_Basit_Mujawwad_128kbps", "عبد الباسط عبد الصمد (مجود)"],
       ["Husary_128kbps", "محمود خليل الحصري"],
-      ["Husary_128kbps_Mujawwad", "الحصري (مجود)"],
-      ["Husary_Muallim_128kbps", "الحصري (معلم)"],
+      ["Husary_128kbps_Mujawwad", "محمود خليل الحصري (مجود)"],
+      ["Husary_Muallim_128kbps", "محمود خليل الحصري (معلم)"],
       ["Minshawy_Murattal_128kbps", "محمد صديق المنشاوي (مرتل)"],
-      ["Minshawy_Mujawwad_192kbps", "المنشاوي (مجود)"],
-      ["Minshawy_Teacher_128kbps", "المنشاوي (معلم)"],
+      ["Minshawy_Mujawwad_192kbps", "محمد صديق المنشاوي (مجود)"],
+      ["Minshawy_Teacher_128kbps", "محمد صديق المنشاوي (معلم)"],
       ["Muhammad_Ayyoub_128kbps", "محمد أيوب"],
       ["Muhammad_Jibreel_128kbps", "محمد جبريل"],
       ["Abu_Bakr_Ash-Shaatree_128kbps", "أبو بكر الشاطري"],
@@ -401,8 +402,11 @@
       ["Ibrahim_Akhdar_64kbps", "إبراهيم الأخضر"],
       ["Karim_Mansoori_40kbps", "كريم المنصوري"],
       ["mahmoud_ali_al_banna_32kbps", "محمود علي البنا"],
-      ["AbdulSamad_64kbps_QuranExplorer.Com", "عبد الباسط (عبدالصمد 64)"]
+      ["AbdulSamad_64kbps_QuranExplorer.Com", "عبد الباسط عبد الصمد (تسجيل QuranExplorer، 64 kbps)"]
     ];
+
+    const reciterOrder = new Intl.Collator("ar", { sensitivity: "base" });
+    RECITERS.sort((a, b) => reciterOrder.compare(a[1], b[1]));
 
     function fillReciters(filter) {
       const sel = $("reciter");
