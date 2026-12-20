@@ -222,7 +222,7 @@
       <input id="reciterFilter" type="text" placeholder="اكتب اسم القارئ..." />
       <label for="reciter">القارئ</label>
       <select id="reciter" size="8" aria-describedby="videoReciterHint"></select>
-      <p class="hint" id="videoReciterHint">القائمة مرتبة أبجديًا، وتعرض تسجيلات الأداة المقسّمة حسب الآيات. بعض القرّاء لهم أكثر من تسجيل.</p>
+      <p class="hint" id="videoReciterHint">القائمة مرتبة أبجديًا، وتعرض تسجيلات الأداة المقسّمة حسب الآيات. بعض القرّاء لهم أكثر من تسجيل. التسجيل غير المكتمل قد لا يشمل الآيات المختارة.</p>
       <p class="hint" id="rangeHint">حتى 40 آية في الفيديو الواحد</p>
     </aside>
 
@@ -399,12 +399,15 @@
       ["Akram_AlAlaqimy_128kbps", "أكرم العلاقمي"],
       ["aziz_alili_128kbps", "عزيز عليلي"],
       ["Parhizgar_48kbps", "شهريار پرهيزگار"],
-      ["Ibrahim_Akhdar_64kbps", "إبراهيم الأخضر"],
+      ["Ibrahim_Akhdar_64kbps", "إبراهيم الأخضر (64 kbps)"],
+      ["Ibrahim_Akhdar_32kbps", "إبراهيم الأخضر (32 kbps — مقاطع قصيرة)"],
       ["Karim_Mansoori_40kbps", "كريم المنصوري"],
       ["mahmoud_ali_al_banna_32kbps", "محمود علي البنا"],
       ["AbdulSamad_64kbps_QuranExplorer.Com", "عبد الباسط عبد الصمد (تسجيل QuranExplorer، 64 kbps)"]
     ];
 
+    // EveryAyah's verse directory marks these exact recording editions as incomplete.
+    const incompleteVideoReciters = new Set(["Ibrahim_Akhdar_64kbps", "Mustafa_Ismail_48kbps"]);
     const reciterOrder = new Intl.Collator("ar", { sensitivity: "base" });
     RECITERS.sort((a, b) => reciterOrder.compare(a[1], b[1]));
 
@@ -415,7 +418,8 @@
       sel.innerHTML = "";
       RECITERS.filter(([, name]) => !q || name.toLowerCase().includes(q) || name.includes(filter || "")).forEach(([id, name]) => {
         const o = document.createElement("option");
-        o.value = id; o.textContent = name;
+        o.value = id;
+        o.textContent = name + (incompleteVideoReciters.has(id) ? " — تسجيل غير مكتمل" : "");
         sel.appendChild(o);
       });
       if ([...sel.options].some(o => o.value === current)) sel.value = current;
@@ -757,9 +761,16 @@
     }
     async function fetchAudioArray(chapter, ayah, reciterId) {
       const url = audioUrl(chapter, ayah, reciterId);
-      const res = await fetch(url, { mode: "cors" });
-      if (!res.ok) throw new Error("الصوت غير متاح لهذا القارئ (" + res.status + ")");
-      return await res.arrayBuffer();
+      const place = "السورة " + chapter + "، الآية " + ayah;
+      let res;
+      try { res = await fetch(url, { mode: "cors" }); }
+      catch { throw new Error("تعذر الاتصال بمصدر التسجيل لـ" + place + ". تحقق من الاتصال وحاول مرة أخرى."); }
+      if (res.status === 404 || res.status === 410) {
+        throw new Error("ملف التسجيل المختار غير متاح لـ" + place + ". اختر تسجيلًا آخر أو غيّر نطاق الآيات.");
+      }
+      if (!res.ok) throw new Error("تعذر جلب التسجيل لـ" + place + " (HTTP " + res.status + "). حاول مرة أخرى.");
+      try { return await res.arrayBuffer(); }
+      catch { throw new Error("تعذرت قراءة ملف التسجيل لـ" + place + ". حاول مرة أخرى."); }
     }
     async function getAudioBuffer(verse, chapter, reciterId = $("reciter").value) {
       chapter = chapter || selectedRange().chapter;
@@ -767,7 +778,9 @@
       if (state.reciterCache.has(cacheId)) return state.reciterCache.get(cacheId);
       const ctx = ensureAudio();
       const arr = await fetchAudioArray(chapter, verse.number, reciterId);
-      const buf = await ctx.decodeAudioData(arr.slice(0));
+      let buf;
+      try { buf = await ctx.decodeAudioData(arr.slice(0)); }
+      catch { throw new Error("تعذر قراءة صوت التسجيل المختار للسورة " + chapter + "، الآية " + verse.number + ". اختر تسجيلًا آخر أو غيّر نطاق الآيات."); }
       state.reciterCache.set(cacheId, buf);
       return buf;
     }
@@ -1068,6 +1081,9 @@
       }
       const exportRange = { ...selectedRange() };
       const reciterId = $("reciter").value;
+      const creditReciter = reciterId === "Ibrahim_Akhdar_32kbps" ? "إبراهيم الأخضر" :
+        (RECITERS.find(([id]) => id === reciterId)?.[1] || "");
+      if (!creditReciter) { $("status").textContent = "اختر تسجيلًا متاحًا قبل التصدير."; return; }
       stopSources();
       const landscape = $("orient").value === "landscape";
       const canvas = $("recCanvas");
@@ -1089,6 +1105,17 @@
         stopAll(); $("status").textContent = "فشل تحميل التلاوة: " + (e.message || e); return;
       }
 
+      // This added edition is deliberately limited to short clips. No verses are cut.
+      if (reciterId === "Ibrahim_Akhdar_32kbps") {
+        const cuts = buildCuts(buffers);
+        const end = cuts.length ? cuts.at(-1).startRel + cuts.at(-1).rawDur : 0;
+        if (!end || end > 55) {
+          stopAll();
+          $("status").textContent = "هذا التسجيل للمقاطع القصيرة فقط. قلّل نطاق الآيات (حتى 55 ثانية من الصوت).";
+          return;
+        }
+      }
+
       const dest = ctxAudio.createMediaStreamDestination();
       const canvasStream = canvas.captureStream(30);
       const mixed = new MediaStream([...canvasStream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
@@ -1105,6 +1132,18 @@
       const drawLoop = (t) => {
         if (!state.recording) return;
         drawFrameToCanvas(canvas, t - t0);
+        const creditCtx = canvas.getContext("2d");
+        creditCtx.save();
+        const w = canvas.width, h = canvas.height;
+        creditCtx.fillStyle = "rgba(0,0,0,0.8)";
+        creditCtx.fillRect(w * .04, h - 77, w * .92, 56);
+        creditCtx.fillStyle = "#fff";
+        creditCtx.font = "28px sans-serif";
+        creditCtx.textAlign = "center";
+        creditCtx.textBaseline = "middle";
+        creditCtx.direction = "rtl";
+        creditCtx.fillText("التلاوة: " + creditReciter + " | المصدر: Quran Foundation (EveryAyah)", w / 2, h - 49, w * .88);
+        creditCtx.restore();
         requestAnimationFrame(drawLoop);
       };
       requestAnimationFrame(drawLoop);

@@ -1,0 +1,10 @@
+# Quran Verse Video Maker: recording availability and credits
+
+The tool matches its existing verse text to separately addressed EveryAyah recordings by exact recording ID, surah, and ayah. As of 2026-12-20 the list contains 48 recording options in Arabic alphabetical order (not 48 distinct reciters); the default and previous options are retained.
+
+- Ibrahim Akhdar: the 32 kbps edition is a separate option for short clips. The first and last numbered verses returned CORS-readable audio. The 64 kbps edition returned 404 for both and upstream reports 6,236 missing files. The Mustafa Ismail 48 kbps edition is also documented as partial. The tool indicates incomplete editions instead of silently switching recordings.
+- The 32 kbps option has an application-defined 55-second audio limit checked before starting recording; it does not truncate a verse. Video exports credit the reciter and Quran Foundation (EveryAyah) in the picture. No raw recording download, server-side mirror, or recording files are introduced by this change.
+- Source problems and decode errors identify the requested surah/ayah. Other sources' rights, full-surah files without verified ayah timing, alternate verse numbering/Warsh verses against Hafs text, and translations mixed into audio are not made equivalent to a matching Arabic verse recording. Catalog entries that differ only in bitrate or duplicate the available edition do not add another reader.
+- Sources: [EveryAyah catalog](https://everyayah.com/); [Quran Foundation Developer Terms, §§2.2 and 3.1](https://api-docs.quran.foundation/legal/developer-terms/); [Quran Foundation FAQ, audio and rights](https://api-docs.quran.foundation/docs/tutorials/faq/). The service's short sharing and credit rules do not clear third-party claims or guarantee monetization. The 55-second boundary is this tool's choice, not a provider statement.
+
+Keep reciter identity, credit, cross-origin audio checks and exact text/audio alignment intact when adding a recording. Verify playback and video export on a matching verse before exposing a new edition.
